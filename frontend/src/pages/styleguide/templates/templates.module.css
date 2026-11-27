@@ -260,20 +260,7 @@
   min-width: 0;
 }
 
-/* ---------- Settings ---------- */
-.settings {
-  display: flex;
-  flex-direction: column;
-  gap: var(--space-8);
-}
-
-.danger {
-  display: flex;
-  flex-wrap: wrap;
-  align-items: center;
-  justify-content: space-between;
-  gap: var(--space-3);
-}
+/* ---------- Settings: settings.module.css ---------- */
 
 /* ---------- Credits ---------- */
 .balance {

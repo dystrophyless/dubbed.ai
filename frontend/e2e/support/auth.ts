@@ -99,7 +99,7 @@ export async function passCooldown(page: Page, seconds = 61) {
 /**
  * The first read-write transaction of the mock auth database over exactly `stores` throws, once: the mock service then
  * answers "storage", the same "could not reach the service" the user sees. Every other transaction (a session refetch on
- * focus, a demo-code lookup) goes through. Resend uses [accounts, sessions, kv, codes] on the verify page and
+ * focus, a demo-code lookup) goes through. Resend uses [accounts, sessions, kv, codes, photos] on the verify page and
  * [accounts, codes, throttle] on reset. Returns `fired()`, which the test asserts. (`?demo=fail:auth` is read at load
  * only, and a reset page cannot reload.)
  */
@@ -146,5 +146,5 @@ export async function holdServiceStores(page: Page, stores: string[]) {
   return { release: () => page.evaluate(() => (window as unknown as { __release?: () => void }).__release?.()) };
 }
 
-export const VERIFY_RESEND_STORES = ["accounts", "sessions", "kv", "codes"];
+export const VERIFY_RESEND_STORES = ["accounts", "sessions", "kv", "codes", "photos"];
 export const RESET_RESEND_STORES = ["accounts", "codes", "throttle"];

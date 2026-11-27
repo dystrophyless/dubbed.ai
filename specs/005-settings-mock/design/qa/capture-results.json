@@ -1,0 +1,2048 @@
+[
+  {
+    "id": "S1-index",
+    "lang": "en",
+    "width": 1440,
+    "filename": "S1-index.en.1440.png",
+    "url": "/settings",
+    "scroll": 1440,
+    "h1": [
+      "Settings"
+    ],
+    "actions": [],
+    "violations": []
+  },
+  {
+    "id": "S2-profile",
+    "lang": "en",
+    "width": 1440,
+    "filename": "S2-profile.en.1440.png",
+    "url": "/settings/profile",
+    "scroll": 1440,
+    "h1": [
+      "Settings"
+    ],
+    "actions": [],
+    "violations": []
+  },
+  {
+    "id": "S2-dirty",
+    "lang": "en",
+    "width": 1440,
+    "filename": "S2-dirty.en.1440.png",
+    "url": "/settings/profile",
+    "scroll": 1440,
+    "h1": [
+      "Settings"
+    ],
+    "actions": [
+      {
+        "id": "profile-save",
+        "text": "Save changes",
+        "rect": {
+          "x": 1152.875,
+          "y": 600.5,
+          "width": 107.125,
+          "height": 28,
+          "top": 600.5,
+          "right": 1260,
+          "bottom": 628.5,
+          "left": 1152.875
+        }
+      }
+    ],
+    "violations": []
+  },
+  {
+    "id": "S3-account",
+    "lang": "en",
+    "width": 1440,
+    "filename": "S3-account.en.1440.png",
+    "url": "/settings/account",
+    "scroll": 1440,
+    "h1": [
+      "Settings"
+    ],
+    "actions": [],
+    "violations": []
+  },
+  {
+    "id": "S3-password",
+    "lang": "en",
+    "width": 1440,
+    "filename": "S3-password.en.1440.png",
+    "url": "/settings/account",
+    "scroll": 1440,
+    "h1": [
+      "Settings"
+    ],
+    "actions": [
+      {
+        "id": "password-submit",
+        "text": "Change password",
+        "rect": {
+          "x": 787.5,
+          "y": 576.5,
+          "width": 136.5,
+          "height": 32,
+          "top": 576.5,
+          "right": 924,
+          "bottom": 608.5,
+          "left": 787.5
+        }
+      }
+    ],
+    "violations": []
+  },
+  {
+    "id": "S3-password-errors",
+    "lang": "en",
+    "width": 1440,
+    "filename": "S3-password-errors.en.1440.png",
+    "url": "/settings/account",
+    "scroll": 1440,
+    "h1": [
+      "Settings"
+    ],
+    "actions": [
+      {
+        "id": "password-submit",
+        "text": "Change password",
+        "rect": {
+          "x": 787.5,
+          "y": 587.5,
+          "width": 136.5,
+          "height": 32,
+          "top": 587.5,
+          "right": 924,
+          "bottom": 619.5,
+          "left": 787.5
+        }
+      }
+    ],
+    "violations": []
+  },
+  {
+    "id": "S3-delete",
+    "lang": "en",
+    "width": 1440,
+    "filename": "S3-delete.en.1440.png",
+    "url": "/settings/account",
+    "scroll": 1440,
+    "h1": [
+      "Settings"
+    ],
+    "actions": [],
+    "violations": []
+  },
+  {
+    "id": "S4-empty",
+    "lang": "en",
+    "width": 1440,
+    "filename": "S4-empty.en.1440.png",
+    "url": "/settings/payment",
+    "scroll": 1440,
+    "h1": [
+      "Settings"
+    ],
+    "actions": [
+      {
+        "id": "card-add",
+        "text": "Add card",
+        "rect": {
+          "x": 816,
+          "y": 374.8125,
+          "width": 96.484375,
+          "height": 28,
+          "top": 374.8125,
+          "right": 912.484375,
+          "bottom": 402.8125,
+          "left": 816
+        }
+      }
+    ],
+    "violations": []
+  },
+  {
+    "id": "S6-provider",
+    "lang": "en",
+    "width": 1440,
+    "filename": "S6-provider.en.1440.png",
+    "url": "/checkout/setup/0bd04fb9-7e94-4986-8ef2-d873d53342f4",
+    "scroll": 1440,
+    "h1": [
+      "Save a card"
+    ],
+    "actions": [],
+    "violations": []
+  },
+  {
+    "id": "S4-saved",
+    "lang": "en",
+    "width": 1440,
+    "filename": "S4-saved.en.1440.png",
+    "url": "/settings/payment",
+    "scroll": 1440,
+    "h1": [
+      "Settings"
+    ],
+    "actions": [
+      {
+        "id": "card-add",
+        "text": "Add card",
+        "rect": {
+          "x": 816,
+          "y": 394.8125,
+          "width": 96.484375,
+          "height": 28,
+          "top": 394.8125,
+          "right": 912.484375,
+          "bottom": 422.8125,
+          "left": 816
+        }
+      }
+    ],
+    "violations": []
+  },
+  {
+    "id": "S8-credits",
+    "lang": "en",
+    "width": 1440,
+    "filename": "S8-credits.en.1440.png",
+    "url": "/credits",
+    "scroll": 1440,
+    "h1": [
+      "Credits"
+    ],
+    "actions": [
+      {
+        "id": "credits-buy",
+        "text": "Buy 1,000 credits · $9 · Visa •••• 0002Buy · $9 · Visa •••• 0002",
+        "rect": {
+          "x": 1031.96875,
+          "y": 553,
+          "width": 32.03125,
+          "height": 32,
+          "top": 553,
+          "right": 1064,
+          "bottom": 585,
+          "left": 1031.96875
+        }
+      }
+    ],
+    "violations": []
+  },
+  {
+    "id": "S8-declined",
+    "lang": "en",
+    "width": 1440,
+    "filename": "S8-declined.en.1440.png",
+    "url": "/credits",
+    "scroll": 1440,
+    "h1": [
+      "Credits"
+    ],
+    "actions": [
+      {
+        "id": "credits-buy",
+        "text": "Buy 1,000 credits · $9",
+        "rect": {
+          "x": 885.0625,
+          "y": 637,
+          "width": 178.9375,
+          "height": 32,
+          "top": 637,
+          "right": 1064,
+          "bottom": 669,
+          "left": 885.0625
+        }
+      }
+    ],
+    "violations": []
+  },
+  {
+    "id": "S9-checkout",
+    "lang": "en",
+    "width": 1440,
+    "filename": "S9-checkout.en.1440.png",
+    "url": "/checkout/0be0a66b-c178-4f2e-9fd5-d37df895a4cb",
+    "scroll": 1440,
+    "h1": [
+      "Confirm your payment"
+    ],
+    "actions": [],
+    "violations": []
+  },
+  {
+    "id": "S5-idle",
+    "lang": "en",
+    "width": 1440,
+    "filename": "S5-idle.en.1440.png",
+    "url": "/settings/microphone",
+    "scroll": 1440,
+    "h1": [
+      "Settings"
+    ],
+    "actions": [
+      {
+        "id": "mic-test",
+        "text": "Test microphone",
+        "rect": {
+          "x": 688,
+          "y": 348,
+          "width": 144.125,
+          "height": 28,
+          "top": 348,
+          "right": 832.125,
+          "bottom": 376,
+          "left": 688
+        }
+      }
+    ],
+    "violations": []
+  },
+  {
+    "id": "S5-blocked",
+    "lang": "en",
+    "width": 1440,
+    "filename": "S5-blocked.en.1440.png",
+    "url": "/settings/microphone",
+    "scroll": 1440,
+    "h1": [
+      "Settings"
+    ],
+    "actions": [],
+    "violations": []
+  },
+  {
+    "id": "S7-deleted",
+    "lang": "en",
+    "width": 1440,
+    "filename": "S7-deleted.en.1440.png",
+    "url": "/sign-in",
+    "scroll": 1440,
+    "h1": [
+      "Welcome back"
+    ],
+    "actions": [],
+    "violations": []
+  },
+  {
+    "id": "S10-signup",
+    "lang": "en",
+    "width": 1440,
+    "filename": "S10-signup.en.1440.png",
+    "url": "/sign-up",
+    "scroll": 1440,
+    "h1": [
+      "Create your account"
+    ],
+    "actions": [],
+    "violations": []
+  },
+  {
+    "id": "S10-welcome",
+    "lang": "en",
+    "width": 1440,
+    "filename": "S10-welcome.en.1440.png",
+    "url": "/sign-up/microphone",
+    "scroll": 1440,
+    "h1": [
+      "Check your microphone"
+    ],
+    "actions": [],
+    "violations": []
+  },
+  {
+    "id": "S1-index",
+    "lang": "ru",
+    "width": 1440,
+    "filename": "S1-index.ru.1440.png",
+    "url": "/settings",
+    "scroll": 1440,
+    "h1": [
+      "Настройки"
+    ],
+    "actions": [],
+    "violations": []
+  },
+  {
+    "id": "S2-profile",
+    "lang": "ru",
+    "width": 1440,
+    "filename": "S2-profile.ru.1440.png",
+    "url": "/settings/profile",
+    "scroll": 1440,
+    "h1": [
+      "Настройки"
+    ],
+    "actions": [],
+    "violations": []
+  },
+  {
+    "id": "S2-dirty",
+    "lang": "ru",
+    "width": 1440,
+    "filename": "S2-dirty.ru.1440.png",
+    "url": "/settings/profile",
+    "scroll": 1440,
+    "h1": [
+      "Настройки"
+    ],
+    "actions": [
+      {
+        "id": "profile-save",
+        "text": "Сохранить изменения",
+        "rect": {
+          "x": 1096.6875,
+          "y": 600.5,
+          "width": 163.3125,
+          "height": 28,
+          "top": 600.5,
+          "right": 1260,
+          "bottom": 628.5,
+          "left": 1096.6875
+        }
+      }
+    ],
+    "violations": []
+  },
+  {
+    "id": "S3-account",
+    "lang": "ru",
+    "width": 1440,
+    "filename": "S3-account.ru.1440.png",
+    "url": "/settings/account",
+    "scroll": 1440,
+    "h1": [
+      "Настройки"
+    ],
+    "actions": [],
+    "violations": []
+  },
+  {
+    "id": "S3-password",
+    "lang": "ru",
+    "width": 1440,
+    "filename": "S3-password.ru.1440.png",
+    "url": "/settings/account",
+    "scroll": 1440,
+    "h1": [
+      "Настройки"
+    ],
+    "actions": [
+      {
+        "id": "password-submit",
+        "text": "Изменить пароль",
+        "rect": {
+          "x": 786.890625,
+          "y": 584.5,
+          "width": 137.109375,
+          "height": 32,
+          "top": 584.5,
+          "right": 924,
+          "bottom": 616.5,
+          "left": 786.890625
+        }
+      }
+    ],
+    "violations": []
+  },
+  {
+    "id": "S3-password-errors",
+    "lang": "ru",
+    "width": 1440,
+    "filename": "S3-password-errors.ru.1440.png",
+    "url": "/settings/account",
+    "scroll": 1440,
+    "h1": [
+      "Настройки"
+    ],
+    "actions": [
+      {
+        "id": "password-submit",
+        "text": "Изменить пароль",
+        "rect": {
+          "x": 786.890625,
+          "y": 595.5,
+          "width": 137.109375,
+          "height": 32,
+          "top": 595.5,
+          "right": 924,
+          "bottom": 627.5,
+          "left": 786.890625
+        }
+      }
+    ],
+    "violations": []
+  },
+  {
+    "id": "S3-delete",
+    "lang": "ru",
+    "width": 1440,
+    "filename": "S3-delete.ru.1440.png",
+    "url": "/settings/account",
+    "scroll": 1440,
+    "h1": [
+      "Настройки"
+    ],
+    "actions": [],
+    "violations": []
+  },
+  {
+    "id": "S4-empty",
+    "lang": "ru",
+    "width": 1440,
+    "filename": "S4-empty.ru.1440.png",
+    "url": "/settings/payment",
+    "scroll": 1440,
+    "h1": [
+      "Настройки"
+    ],
+    "actions": [
+      {
+        "id": "card-add",
+        "text": "Добавить карту",
+        "rect": {
+          "x": 816,
+          "y": 374.8125,
+          "width": 142.953125,
+          "height": 28,
+          "top": 374.8125,
+          "right": 958.953125,
+          "bottom": 402.8125,
+          "left": 816
+        }
+      }
+    ],
+    "violations": []
+  },
+  {
+    "id": "S6-provider",
+    "lang": "ru",
+    "width": 1440,
+    "filename": "S6-provider.ru.1440.png",
+    "url": "/checkout/setup/2c599e42-b95c-4e05-aedb-50821342ebf6",
+    "scroll": 1440,
+    "h1": [
+      "Сохраните карту"
+    ],
+    "actions": [],
+    "violations": []
+  },
+  {
+    "id": "S4-saved",
+    "lang": "ru",
+    "width": 1440,
+    "filename": "S4-saved.ru.1440.png",
+    "url": "/settings/payment",
+    "scroll": 1440,
+    "h1": [
+      "Настройки"
+    ],
+    "actions": [
+      {
+        "id": "card-add",
+        "text": "Добавить карту",
+        "rect": {
+          "x": 816,
+          "y": 394.8125,
+          "width": 142.953125,
+          "height": 28,
+          "top": 394.8125,
+          "right": 958.953125,
+          "bottom": 422.8125,
+          "left": 816
+        }
+      }
+    ],
+    "violations": []
+  },
+  {
+    "id": "S8-credits",
+    "lang": "ru",
+    "width": 1440,
+    "filename": "S8-credits.ru.1440.png",
+    "url": "/credits",
+    "scroll": 1440,
+    "h1": [
+      "Кредиты"
+    ],
+    "actions": [
+      {
+        "id": "credits-buy",
+        "text": "Купить 1 000 кредитов · $9 · Visa •••• 0002Купить · $9 · Visa •••• 0002",
+        "rect": {
+          "x": 1031.703125,
+          "y": 553,
+          "width": 32.296875,
+          "height": 32,
+          "top": 553,
+          "right": 1064,
+          "bottom": 585,
+          "left": 1031.703125
+        }
+      }
+    ],
+    "violations": []
+  },
+  {
+    "id": "S8-declined",
+    "lang": "ru",
+    "width": 1440,
+    "filename": "S8-declined.ru.1440.png",
+    "url": "/credits",
+    "scroll": 1440,
+    "h1": [
+      "Кредиты"
+    ],
+    "actions": [
+      {
+        "id": "credits-buy",
+        "text": "Купить 1 000 кредитов · $9",
+        "rect": {
+          "x": 846.125,
+          "y": 657,
+          "width": 217.875,
+          "height": 32,
+          "top": 657,
+          "right": 1064,
+          "bottom": 689,
+          "left": 846.125
+        }
+      }
+    ],
+    "violations": []
+  },
+  {
+    "id": "S9-checkout",
+    "lang": "ru",
+    "width": 1440,
+    "filename": "S9-checkout.ru.1440.png",
+    "url": "/checkout/bb6a2c76-09c6-4756-9d3b-bdc548fbb45d",
+    "scroll": 1440,
+    "h1": [
+      "Подтвердите оплату"
+    ],
+    "actions": [],
+    "violations": []
+  },
+  {
+    "id": "S5-idle",
+    "lang": "ru",
+    "width": 1440,
+    "filename": "S5-idle.ru.1440.png",
+    "url": "/settings/microphone",
+    "scroll": 1440,
+    "h1": [
+      "Настройки"
+    ],
+    "actions": [
+      {
+        "id": "mic-test",
+        "text": "Проверить микрофон",
+        "rect": {
+          "x": 688,
+          "y": 348,
+          "width": 179.828125,
+          "height": 28,
+          "top": 348,
+          "right": 867.828125,
+          "bottom": 376,
+          "left": 688
+        }
+      }
+    ],
+    "violations": []
+  },
+  {
+    "id": "S5-blocked",
+    "lang": "ru",
+    "width": 1440,
+    "filename": "S5-blocked.ru.1440.png",
+    "url": "/settings/microphone",
+    "scroll": 1440,
+    "h1": [
+      "Настройки"
+    ],
+    "actions": [],
+    "violations": []
+  },
+  {
+    "id": "S7-deleted",
+    "lang": "ru",
+    "width": 1440,
+    "filename": "S7-deleted.ru.1440.png",
+    "url": "/sign-in",
+    "scroll": 1440,
+    "h1": [
+      "С возвращением"
+    ],
+    "actions": [],
+    "violations": []
+  },
+  {
+    "id": "S10-signup",
+    "lang": "ru",
+    "width": 1440,
+    "filename": "S10-signup.ru.1440.png",
+    "url": "/sign-up",
+    "scroll": 1440,
+    "h1": [
+      "Создайте аккаунт"
+    ],
+    "actions": [],
+    "violations": []
+  },
+  {
+    "id": "S10-welcome",
+    "lang": "ru",
+    "width": 1440,
+    "filename": "S10-welcome.ru.1440.png",
+    "url": "/sign-up/microphone",
+    "scroll": 1440,
+    "h1": [
+      "Проверьте микрофон"
+    ],
+    "actions": [],
+    "violations": []
+  },
+  {
+    "id": "S1-index",
+    "lang": "en",
+    "width": 390,
+    "filename": "S1-index.en.390.png",
+    "url": "/settings",
+    "scroll": 390,
+    "h1": [
+      "Settings"
+    ],
+    "actions": [],
+    "violations": []
+  },
+  {
+    "id": "S2-profile",
+    "lang": "en",
+    "width": 390,
+    "filename": "S2-profile.en.390.png",
+    "url": "/settings/profile",
+    "scroll": 390,
+    "h1": [
+      "Profile"
+    ],
+    "actions": [],
+    "violations": []
+  },
+  {
+    "id": "S2-dirty",
+    "lang": "en",
+    "width": 390,
+    "filename": "S2-dirty.en.390.png",
+    "url": "/settings/profile",
+    "scroll": 390,
+    "h1": [
+      "Profile"
+    ],
+    "actions": [
+      {
+        "id": "profile-save",
+        "text": "Save changes",
+        "rect": {
+          "x": 250.875,
+          "y": 708.5,
+          "width": 107.125,
+          "height": 28,
+          "top": 708.5,
+          "right": 358,
+          "bottom": 736.5,
+          "left": 250.875
+        }
+      }
+    ],
+    "violations": []
+  },
+  {
+    "id": "S3-account",
+    "lang": "en",
+    "width": 390,
+    "filename": "S3-account.en.390.png",
+    "url": "/settings/account",
+    "scroll": 390,
+    "h1": [
+      "Account"
+    ],
+    "actions": [],
+    "violations": []
+  },
+  {
+    "id": "S3-password",
+    "lang": "en",
+    "width": 390,
+    "filename": "S3-password.en.390.png",
+    "url": "/settings/account",
+    "scroll": 390,
+    "h1": [
+      "Account"
+    ],
+    "actions": [
+      {
+        "id": "password-submit",
+        "text": "Change password",
+        "rect": {
+          "x": 91.15625,
+          "y": 800,
+          "width": 282.84375,
+          "height": 32,
+          "top": 800,
+          "right": 374,
+          "bottom": 832,
+          "left": 91.15625
+        }
+      }
+    ],
+    "violations": []
+  },
+  {
+    "id": "S3-password-errors",
+    "lang": "en",
+    "width": 390,
+    "filename": "S3-password-errors.en.390.png",
+    "url": "/settings/account",
+    "scroll": 390,
+    "h1": [
+      "Account"
+    ],
+    "actions": [
+      {
+        "id": "password-submit",
+        "text": "Change password",
+        "rect": {
+          "x": 91.15625,
+          "y": 800,
+          "width": 282.84375,
+          "height": 32,
+          "top": 800,
+          "right": 374,
+          "bottom": 832,
+          "left": 91.15625
+        }
+      }
+    ],
+    "violations": []
+  },
+  {
+    "id": "S3-delete",
+    "lang": "en",
+    "width": 390,
+    "filename": "S3-delete.en.390.png",
+    "url": "/settings/account",
+    "scroll": 390,
+    "h1": [
+      "Account"
+    ],
+    "actions": [],
+    "violations": []
+  },
+  {
+    "id": "S4-empty",
+    "lang": "en",
+    "width": 390,
+    "filename": "S4-empty.en.390.png",
+    "url": "/settings/payment",
+    "scroll": 390,
+    "h1": [
+      "Payment methods"
+    ],
+    "actions": [
+      {
+        "id": "card-add",
+        "text": "Add card",
+        "rect": {
+          "x": 32,
+          "y": 549.546875,
+          "width": 96.484375,
+          "height": 28,
+          "top": 549.546875,
+          "right": 128.484375,
+          "bottom": 577.546875,
+          "left": 32
+        }
+      }
+    ],
+    "violations": []
+  },
+  {
+    "id": "S6-provider",
+    "lang": "en",
+    "width": 390,
+    "filename": "S6-provider.en.390.png",
+    "url": "/checkout/setup/2feeb2b6-af00-4217-9ce0-aeb8769b65b1",
+    "scroll": 390,
+    "h1": [
+      "Save a card"
+    ],
+    "actions": [],
+    "violations": []
+  },
+  {
+    "id": "S4-saved",
+    "lang": "en",
+    "width": 390,
+    "filename": "S4-saved.en.390.png",
+    "url": "/settings/payment",
+    "scroll": 390,
+    "h1": [
+      "Payment methods"
+    ],
+    "actions": [
+      {
+        "id": "card-add",
+        "text": "Add card",
+        "rect": {
+          "x": 32,
+          "y": 589.546875,
+          "width": 96.484375,
+          "height": 28,
+          "top": 589.546875,
+          "right": 128.484375,
+          "bottom": 617.546875,
+          "left": 32
+        }
+      }
+    ],
+    "violations": []
+  },
+  {
+    "id": "S8-credits",
+    "lang": "en",
+    "width": 390,
+    "filename": "S8-credits.en.390.png",
+    "url": "/credits",
+    "scroll": 390,
+    "h1": [
+      "Credits"
+    ],
+    "actions": [
+      {
+        "id": "credits-buy",
+        "text": "Buy 1,000 credits · $9 · Visa •••• 0002Buy · $9 · Visa •••• 0002",
+        "rect": {
+          "x": 32,
+          "y": 747,
+          "width": 326,
+          "height": 36,
+          "top": 747,
+          "right": 358,
+          "bottom": 783,
+          "left": 32
+        }
+      }
+    ],
+    "violations": []
+  },
+  {
+    "id": "S8-declined",
+    "lang": "en",
+    "width": 390,
+    "filename": "S8-declined.en.390.png",
+    "url": "/credits",
+    "scroll": 390,
+    "h1": [
+      "Credits"
+    ],
+    "actions": [
+      {
+        "id": "credits-buy",
+        "text": "Buy 1,000 credits · $9",
+        "rect": {
+          "x": 32,
+          "y": 851,
+          "width": 326,
+          "height": 36,
+          "top": 851,
+          "right": 358,
+          "bottom": 887,
+          "left": 32
+        }
+      }
+    ],
+    "violations": []
+  },
+  {
+    "id": "S9-checkout",
+    "lang": "en",
+    "width": 390,
+    "filename": "S9-checkout.en.390.png",
+    "url": "/checkout/afbfcb8a-34d4-4e13-896b-25cf8d7895db",
+    "scroll": 390,
+    "h1": [
+      "Confirm your payment"
+    ],
+    "actions": [],
+    "violations": []
+  },
+  {
+    "id": "S5-idle",
+    "lang": "en",
+    "width": 390,
+    "filename": "S5-idle.en.390.png",
+    "url": "/settings/microphone",
+    "scroll": 390,
+    "h1": [
+      "Microphone"
+    ],
+    "actions": [
+      {
+        "id": "mic-test",
+        "text": "Test microphone",
+        "rect": {
+          "x": 32,
+          "y": 461,
+          "width": 144.125,
+          "height": 28,
+          "top": 461,
+          "right": 176.125,
+          "bottom": 489,
+          "left": 32
+        }
+      }
+    ],
+    "violations": []
+  },
+  {
+    "id": "S5-blocked",
+    "lang": "en",
+    "width": 390,
+    "filename": "S5-blocked.en.390.png",
+    "url": "/settings/microphone",
+    "scroll": 390,
+    "h1": [
+      "Microphone"
+    ],
+    "actions": [],
+    "violations": []
+  },
+  {
+    "id": "S7-deleted",
+    "lang": "en",
+    "width": 390,
+    "filename": "S7-deleted.en.390.png",
+    "url": "/sign-in",
+    "scroll": 390,
+    "h1": [
+      "Welcome back"
+    ],
+    "actions": [],
+    "violations": []
+  },
+  {
+    "id": "S10-signup",
+    "lang": "en",
+    "width": 390,
+    "filename": "S10-signup.en.390.png",
+    "url": "/sign-up",
+    "scroll": 390,
+    "h1": [
+      "Create your account"
+    ],
+    "actions": [],
+    "violations": []
+  },
+  {
+    "id": "S10-welcome",
+    "lang": "en",
+    "width": 390,
+    "filename": "S10-welcome.en.390.png",
+    "url": "/sign-up/microphone",
+    "scroll": 390,
+    "h1": [
+      "Check your microphone"
+    ],
+    "actions": [],
+    "violations": []
+  },
+  {
+    "id": "S1-index",
+    "lang": "ru",
+    "width": 390,
+    "filename": "S1-index.ru.390.png",
+    "url": "/settings",
+    "scroll": 390,
+    "h1": [
+      "Настройки"
+    ],
+    "actions": [],
+    "violations": []
+  },
+  {
+    "id": "S2-profile",
+    "lang": "ru",
+    "width": 390,
+    "filename": "S2-profile.ru.390.png",
+    "url": "/settings/profile",
+    "scroll": 390,
+    "h1": [
+      "Профиль"
+    ],
+    "actions": [],
+    "violations": []
+  },
+  {
+    "id": "S2-dirty",
+    "lang": "ru",
+    "width": 390,
+    "filename": "S2-dirty.ru.390.png",
+    "url": "/settings/profile",
+    "scroll": 390,
+    "h1": [
+      "Профиль"
+    ],
+    "actions": [
+      {
+        "id": "profile-save",
+        "text": "Сохранить изменения",
+        "rect": {
+          "x": 194.6875,
+          "y": 729,
+          "width": 163.3125,
+          "height": 28,
+          "top": 729,
+          "right": 358,
+          "bottom": 757,
+          "left": 194.6875
+        }
+      }
+    ],
+    "violations": []
+  },
+  {
+    "id": "S3-account",
+    "lang": "ru",
+    "width": 390,
+    "filename": "S3-account.ru.390.png",
+    "url": "/settings/account",
+    "scroll": 390,
+    "h1": [
+      "Аккаунт"
+    ],
+    "actions": [],
+    "violations": []
+  },
+  {
+    "id": "S3-password",
+    "lang": "ru",
+    "width": 390,
+    "filename": "S3-password.ru.390.png",
+    "url": "/settings/account",
+    "scroll": 390,
+    "h1": [
+      "Аккаунт"
+    ],
+    "actions": [
+      {
+        "id": "password-submit",
+        "text": "Изменить пароль",
+        "rect": {
+          "x": 97.390625,
+          "y": 800,
+          "width": 276.609375,
+          "height": 32,
+          "top": 800,
+          "right": 374,
+          "bottom": 832,
+          "left": 97.390625
+        }
+      }
+    ],
+    "violations": []
+  },
+  {
+    "id": "S3-password-errors",
+    "lang": "ru",
+    "width": 390,
+    "filename": "S3-password-errors.ru.390.png",
+    "url": "/settings/account",
+    "scroll": 390,
+    "h1": [
+      "Аккаунт"
+    ],
+    "actions": [
+      {
+        "id": "password-submit",
+        "text": "Изменить пароль",
+        "rect": {
+          "x": 97.390625,
+          "y": 800,
+          "width": 276.609375,
+          "height": 32,
+          "top": 800,
+          "right": 374,
+          "bottom": 832,
+          "left": 97.390625
+        }
+      }
+    ],
+    "violations": []
+  },
+  {
+    "id": "S3-delete",
+    "lang": "ru",
+    "width": 390,
+    "filename": "S3-delete.ru.390.png",
+    "url": "/settings/account",
+    "scroll": 390,
+    "h1": [
+      "Аккаунт"
+    ],
+    "actions": [],
+    "violations": []
+  },
+  {
+    "id": "S4-empty",
+    "lang": "ru",
+    "width": 390,
+    "filename": "S4-empty.ru.390.png",
+    "url": "/settings/payment",
+    "scroll": 390,
+    "h1": [
+      "Способы оплаты"
+    ],
+    "actions": [
+      {
+        "id": "card-add",
+        "text": "Добавить карту",
+        "rect": {
+          "x": 32,
+          "y": 569.546875,
+          "width": 142.953125,
+          "height": 28,
+          "top": 569.546875,
+          "right": 174.953125,
+          "bottom": 597.546875,
+          "left": 32
+        }
+      }
+    ],
+    "violations": []
+  },
+  {
+    "id": "S6-provider",
+    "lang": "ru",
+    "width": 390,
+    "filename": "S6-provider.ru.390.png",
+    "url": "/checkout/setup/abf162cf-c8ca-4895-bafb-63eac253754d",
+    "scroll": 390,
+    "h1": [
+      "Сохраните карту"
+    ],
+    "actions": [],
+    "violations": []
+  },
+  {
+    "id": "S4-saved",
+    "lang": "ru",
+    "width": 390,
+    "filename": "S4-saved.ru.390.png",
+    "url": "/settings/payment",
+    "scroll": 390,
+    "h1": [
+      "Способы оплаты"
+    ],
+    "actions": [
+      {
+        "id": "card-add",
+        "text": "Добавить карту",
+        "rect": {
+          "x": 32,
+          "y": 609.546875,
+          "width": 142.953125,
+          "height": 28,
+          "top": 609.546875,
+          "right": 174.953125,
+          "bottom": 637.546875,
+          "left": 32
+        }
+      }
+    ],
+    "violations": []
+  },
+  {
+    "id": "S8-credits",
+    "lang": "ru",
+    "width": 390,
+    "filename": "S8-credits.ru.390.png",
+    "url": "/credits",
+    "scroll": 390,
+    "h1": [
+      "Кредиты"
+    ],
+    "actions": [
+      {
+        "id": "credits-buy",
+        "text": "Купить 1 000 кредитов · $9 · Visa •••• 0002Купить · $9 · Visa •••• 0002",
+        "rect": {
+          "x": 32,
+          "y": 747,
+          "width": 326,
+          "height": 36,
+          "top": 747,
+          "right": 358,
+          "bottom": 783,
+          "left": 32
+        }
+      }
+    ],
+    "violations": []
+  },
+  {
+    "id": "S8-declined",
+    "lang": "ru",
+    "width": 390,
+    "filename": "S8-declined.ru.390.png",
+    "url": "/credits",
+    "scroll": 390,
+    "h1": [
+      "Кредиты"
+    ],
+    "actions": [
+      {
+        "id": "credits-buy",
+        "text": "Купить 1 000 кредитов · $9",
+        "rect": {
+          "x": 32,
+          "y": 871,
+          "width": 326,
+          "height": 36,
+          "top": 871,
+          "right": 358,
+          "bottom": 907,
+          "left": 32
+        }
+      }
+    ],
+    "violations": []
+  },
+  {
+    "id": "S9-checkout",
+    "lang": "ru",
+    "width": 390,
+    "filename": "S9-checkout.ru.390.png",
+    "url": "/checkout/62020a61-673c-42b3-9db4-1c269026d4a3",
+    "scroll": 390,
+    "h1": [
+      "Подтвердите оплату"
+    ],
+    "actions": [],
+    "violations": []
+  },
+  {
+    "id": "S5-idle",
+    "lang": "ru",
+    "width": 390,
+    "filename": "S5-idle.ru.390.png",
+    "url": "/settings/microphone",
+    "scroll": 390,
+    "h1": [
+      "Микрофон"
+    ],
+    "actions": [
+      {
+        "id": "mic-test",
+        "text": "Проверить микрофон",
+        "rect": {
+          "x": 32,
+          "y": 461,
+          "width": 179.828125,
+          "height": 28,
+          "top": 461,
+          "right": 211.828125,
+          "bottom": 489,
+          "left": 32
+        }
+      }
+    ],
+    "violations": []
+  },
+  {
+    "id": "S5-blocked",
+    "lang": "ru",
+    "width": 390,
+    "filename": "S5-blocked.ru.390.png",
+    "url": "/settings/microphone",
+    "scroll": 390,
+    "h1": [
+      "Микрофон"
+    ],
+    "actions": [],
+    "violations": []
+  },
+  {
+    "id": "S7-deleted",
+    "lang": "ru",
+    "width": 390,
+    "filename": "S7-deleted.ru.390.png",
+    "url": "/sign-in",
+    "scroll": 390,
+    "h1": [
+      "С возвращением"
+    ],
+    "actions": [],
+    "violations": []
+  },
+  {
+    "id": "S10-signup",
+    "lang": "ru",
+    "width": 390,
+    "filename": "S10-signup.ru.390.png",
+    "url": "/sign-up",
+    "scroll": 390,
+    "h1": [
+      "Создайте аккаунт"
+    ],
+    "actions": [],
+    "violations": []
+  },
+  {
+    "id": "S10-welcome",
+    "lang": "ru",
+    "width": 390,
+    "filename": "S10-welcome.ru.390.png",
+    "url": "/sign-up/microphone",
+    "scroll": 390,
+    "h1": [
+      "Проверьте микрофон"
+    ],
+    "actions": [],
+    "violations": []
+  },
+  {
+    "id": "S1-index",
+    "lang": "en",
+    "width": 430,
+    "filename": "S1-index.en.430.png",
+    "url": "/settings",
+    "scroll": 430,
+    "h1": [
+      "Settings"
+    ],
+    "actions": [],
+    "violations": []
+  },
+  {
+    "id": "S2-profile",
+    "lang": "en",
+    "width": 430,
+    "filename": "S2-profile.en.430.png",
+    "url": "/settings/profile",
+    "scroll": 430,
+    "h1": [
+      "Profile"
+    ],
+    "actions": [],
+    "violations": []
+  },
+  {
+    "id": "S2-dirty",
+    "lang": "en",
+    "width": 430,
+    "filename": "S2-dirty.en.430.png",
+    "url": "/settings/profile",
+    "scroll": 430,
+    "h1": [
+      "Profile"
+    ],
+    "actions": [
+      {
+        "id": "profile-save",
+        "text": "Save changes",
+        "rect": {
+          "x": 290.875,
+          "y": 682.5,
+          "width": 107.125,
+          "height": 28,
+          "top": 682.5,
+          "right": 398,
+          "bottom": 710.5,
+          "left": 290.875
+        }
+      }
+    ],
+    "violations": []
+  },
+  {
+    "id": "S3-account",
+    "lang": "en",
+    "width": 430,
+    "filename": "S3-account.en.430.png",
+    "url": "/settings/account",
+    "scroll": 430,
+    "h1": [
+      "Account"
+    ],
+    "actions": [],
+    "violations": []
+  },
+  {
+    "id": "S3-password",
+    "lang": "en",
+    "width": 430,
+    "filename": "S3-password.en.430.png",
+    "url": "/settings/account",
+    "scroll": 430,
+    "h1": [
+      "Account"
+    ],
+    "actions": [
+      {
+        "id": "password-submit",
+        "text": "Change password",
+        "rect": {
+          "x": 91.15625,
+          "y": 800,
+          "width": 322.84375,
+          "height": 32,
+          "top": 800,
+          "right": 414,
+          "bottom": 832,
+          "left": 91.15625
+        }
+      }
+    ],
+    "violations": []
+  },
+  {
+    "id": "S3-password-errors",
+    "lang": "en",
+    "width": 430,
+    "filename": "S3-password-errors.en.430.png",
+    "url": "/settings/account",
+    "scroll": 430,
+    "h1": [
+      "Account"
+    ],
+    "actions": [
+      {
+        "id": "password-submit",
+        "text": "Change password",
+        "rect": {
+          "x": 91.15625,
+          "y": 800,
+          "width": 322.84375,
+          "height": 32,
+          "top": 800,
+          "right": 414,
+          "bottom": 832,
+          "left": 91.15625
+        }
+      }
+    ],
+    "violations": []
+  },
+  {
+    "id": "S3-delete",
+    "lang": "en",
+    "width": 430,
+    "filename": "S3-delete.en.430.png",
+    "url": "/settings/account",
+    "scroll": 430,
+    "h1": [
+      "Account"
+    ],
+    "actions": [],
+    "violations": []
+  },
+  {
+    "id": "S4-empty",
+    "lang": "en",
+    "width": 430,
+    "filename": "S4-empty.en.430.png",
+    "url": "/settings/payment",
+    "scroll": 430,
+    "h1": [
+      "Payment methods"
+    ],
+    "actions": [
+      {
+        "id": "card-add",
+        "text": "Add card",
+        "rect": {
+          "x": 32,
+          "y": 574.765625,
+          "width": 96.484375,
+          "height": 28,
+          "top": 574.765625,
+          "right": 128.484375,
+          "bottom": 602.765625,
+          "left": 32
+        }
+      }
+    ],
+    "violations": []
+  },
+  {
+    "id": "S6-provider",
+    "lang": "en",
+    "width": 430,
+    "filename": "S6-provider.en.430.png",
+    "url": "/checkout/setup/dcadaf4e-9521-46dd-9e84-af46480fd240",
+    "scroll": 430,
+    "h1": [
+      "Save a card"
+    ],
+    "actions": [],
+    "violations": []
+  },
+  {
+    "id": "S4-saved",
+    "lang": "en",
+    "width": 430,
+    "filename": "S4-saved.en.430.png",
+    "url": "/settings/payment",
+    "scroll": 430,
+    "h1": [
+      "Payment methods"
+    ],
+    "actions": [
+      {
+        "id": "card-add",
+        "text": "Add card",
+        "rect": {
+          "x": 32,
+          "y": 614.765625,
+          "width": 96.484375,
+          "height": 28,
+          "top": 614.765625,
+          "right": 128.484375,
+          "bottom": 642.765625,
+          "left": 32
+        }
+      }
+    ],
+    "violations": []
+  },
+  {
+    "id": "S8-credits",
+    "lang": "en",
+    "width": 430,
+    "filename": "S8-credits.en.430.png",
+    "url": "/credits",
+    "scroll": 430,
+    "h1": [
+      "Credits"
+    ],
+    "actions": [
+      {
+        "id": "credits-buy",
+        "text": "Buy 1,000 credits · $9 · Visa •••• 0002Buy · $9 · Visa •••• 0002",
+        "rect": {
+          "x": 32,
+          "y": 731,
+          "width": 366,
+          "height": 36,
+          "top": 731,
+          "right": 398,
+          "bottom": 767,
+          "left": 32
+        }
+      }
+    ],
+    "violations": []
+  },
+  {
+    "id": "S8-declined",
+    "lang": "en",
+    "width": 430,
+    "filename": "S8-declined.en.430.png",
+    "url": "/credits",
+    "scroll": 430,
+    "h1": [
+      "Credits"
+    ],
+    "actions": [
+      {
+        "id": "credits-buy",
+        "text": "Buy 1,000 credits · $9",
+        "rect": {
+          "x": 32,
+          "y": 835,
+          "width": 366,
+          "height": 36,
+          "top": 835,
+          "right": 398,
+          "bottom": 871,
+          "left": 32
+        }
+      }
+    ],
+    "violations": []
+  },
+  {
+    "id": "S9-checkout",
+    "lang": "en",
+    "width": 430,
+    "filename": "S9-checkout.en.430.png",
+    "url": "/checkout/5d5479d1-5841-4d36-b4a4-032552f68cc9",
+    "scroll": 430,
+    "h1": [
+      "Confirm your payment"
+    ],
+    "actions": [],
+    "violations": []
+  },
+  {
+    "id": "S5-idle",
+    "lang": "en",
+    "width": 430,
+    "filename": "S5-idle.en.430.png",
+    "url": "/settings/microphone",
+    "scroll": 430,
+    "h1": [
+      "Microphone"
+    ],
+    "actions": [
+      {
+        "id": "mic-test",
+        "text": "Test microphone",
+        "rect": {
+          "x": 32,
+          "y": 461,
+          "width": 144.125,
+          "height": 28,
+          "top": 461,
+          "right": 176.125,
+          "bottom": 489,
+          "left": 32
+        }
+      }
+    ],
+    "violations": []
+  },
+  {
+    "id": "S5-blocked",
+    "lang": "en",
+    "width": 430,
+    "filename": "S5-blocked.en.430.png",
+    "url": "/settings/microphone",
+    "scroll": 430,
+    "h1": [
+      "Microphone"
+    ],
+    "actions": [],
+    "violations": []
+  },
+  {
+    "id": "S1-index",
+    "lang": "ru",
+    "width": 430,
+    "filename": "S1-index.ru.430.png",
+    "url": "/settings",
+    "scroll": 430,
+    "h1": [
+      "Настройки"
+    ],
+    "actions": [],
+    "violations": []
+  },
+  {
+    "id": "S2-profile",
+    "lang": "ru",
+    "width": 430,
+    "filename": "S2-profile.ru.430.png",
+    "url": "/settings/profile",
+    "scroll": 430,
+    "h1": [
+      "Профиль"
+    ],
+    "actions": [],
+    "violations": []
+  },
+  {
+    "id": "S2-dirty",
+    "lang": "ru",
+    "width": 430,
+    "filename": "S2-dirty.ru.430.png",
+    "url": "/settings/profile",
+    "scroll": 430,
+    "h1": [
+      "Профиль"
+    ],
+    "actions": [
+      {
+        "id": "profile-save",
+        "text": "Сохранить изменения",
+        "rect": {
+          "x": 234.6875,
+          "y": 703,
+          "width": 163.3125,
+          "height": 28,
+          "top": 703,
+          "right": 398,
+          "bottom": 731,
+          "left": 234.6875
+        }
+      }
+    ],
+    "violations": []
+  },
+  {
+    "id": "S3-account",
+    "lang": "ru",
+    "width": 430,
+    "filename": "S3-account.ru.430.png",
+    "url": "/settings/account",
+    "scroll": 430,
+    "h1": [
+      "Аккаунт"
+    ],
+    "actions": [],
+    "violations": []
+  },
+  {
+    "id": "S3-password",
+    "lang": "ru",
+    "width": 430,
+    "filename": "S3-password.ru.430.png",
+    "url": "/settings/account",
+    "scroll": 430,
+    "h1": [
+      "Аккаунт"
+    ],
+    "actions": [
+      {
+        "id": "password-submit",
+        "text": "Изменить пароль",
+        "rect": {
+          "x": 97.390625,
+          "y": 800,
+          "width": 316.609375,
+          "height": 32,
+          "top": 800,
+          "right": 414,
+          "bottom": 832,
+          "left": 97.390625
+        }
+      }
+    ],
+    "violations": []
+  },
+  {
+    "id": "S3-password-errors",
+    "lang": "ru",
+    "width": 430,
+    "filename": "S3-password-errors.ru.430.png",
+    "url": "/settings/account",
+    "scroll": 430,
+    "h1": [
+      "Аккаунт"
+    ],
+    "actions": [
+      {
+        "id": "password-submit",
+        "text": "Изменить пароль",
+        "rect": {
+          "x": 97.390625,
+          "y": 800,
+          "width": 316.609375,
+          "height": 32,
+          "top": 800,
+          "right": 414,
+          "bottom": 832,
+          "left": 97.390625
+        }
+      }
+    ],
+    "violations": []
+  },
+  {
+    "id": "S3-delete",
+    "lang": "ru",
+    "width": 430,
+    "filename": "S3-delete.ru.430.png",
+    "url": "/settings/account",
+    "scroll": 430,
+    "h1": [
+      "Аккаунт"
+    ],
+    "actions": [],
+    "violations": []
+  },
+  {
+    "id": "S4-empty",
+    "lang": "ru",
+    "width": 430,
+    "filename": "S4-empty.ru.430.png",
+    "url": "/settings/payment",
+    "scroll": 430,
+    "h1": [
+      "Способы оплаты"
+    ],
+    "actions": [
+      {
+        "id": "card-add",
+        "text": "Добавить карту",
+        "rect": {
+          "x": 32,
+          "y": 594.765625,
+          "width": 142.953125,
+          "height": 28,
+          "top": 594.765625,
+          "right": 174.953125,
+          "bottom": 622.765625,
+          "left": 32
+        }
+      }
+    ],
+    "violations": []
+  },
+  {
+    "id": "S6-provider",
+    "lang": "ru",
+    "width": 430,
+    "filename": "S6-provider.ru.430.png",
+    "url": "/checkout/setup/9270a61b-5b59-49e8-9e50-3125635a0509",
+    "scroll": 430,
+    "h1": [
+      "Сохраните карту"
+    ],
+    "actions": [],
+    "violations": []
+  },
+  {
+    "id": "S4-saved",
+    "lang": "ru",
+    "width": 430,
+    "filename": "S4-saved.ru.430.png",
+    "url": "/settings/payment",
+    "scroll": 430,
+    "h1": [
+      "Способы оплаты"
+    ],
+    "actions": [
+      {
+        "id": "card-add",
+        "text": "Добавить карту",
+        "rect": {
+          "x": 32,
+          "y": 614.765625,
+          "width": 142.953125,
+          "height": 28,
+          "top": 614.765625,
+          "right": 174.953125,
+          "bottom": 642.765625,
+          "left": 32
+        }
+      }
+    ],
+    "violations": []
+  },
+  {
+    "id": "S8-credits",
+    "lang": "ru",
+    "width": 430,
+    "filename": "S8-credits.ru.430.png",
+    "url": "/credits",
+    "scroll": 430,
+    "h1": [
+      "Кредиты"
+    ],
+    "actions": [
+      {
+        "id": "credits-buy",
+        "text": "Купить 1 000 кредитов · $9 · Visa •••• 0002Купить · $9 · Visa •••• 0002",
+        "rect": {
+          "x": 32,
+          "y": 747,
+          "width": 366,
+          "height": 36,
+          "top": 747,
+          "right": 398,
+          "bottom": 783,
+          "left": 32
+        }
+      }
+    ],
+    "violations": []
+  },
+  {
+    "id": "S8-declined",
+    "lang": "ru",
+    "width": 430,
+    "filename": "S8-declined.ru.430.png",
+    "url": "/credits",
+    "scroll": 430,
+    "h1": [
+      "Кредиты"
+    ],
+    "actions": [
+      {
+        "id": "credits-buy",
+        "text": "Купить 1 000 кредитов · $9",
+        "rect": {
+          "x": 32,
+          "y": 851,
+          "width": 366,
+          "height": 36,
+          "top": 851,
+          "right": 398,
+          "bottom": 887,
+          "left": 32
+        }
+      }
+    ],
+    "violations": []
+  },
+  {
+    "id": "S9-checkout",
+    "lang": "ru",
+    "width": 430,
+    "filename": "S9-checkout.ru.430.png",
+    "url": "/checkout/72f7435a-13b6-485b-b978-0643d6a7e398",
+    "scroll": 430,
+    "h1": [
+      "Подтвердите оплату"
+    ],
+    "actions": [],
+    "violations": []
+  },
+  {
+    "id": "S5-idle",
+    "lang": "ru",
+    "width": 430,
+    "filename": "S5-idle.ru.430.png",
+    "url": "/settings/microphone",
+    "scroll": 430,
+    "h1": [
+      "Микрофон"
+    ],
+    "actions": [
+      {
+        "id": "mic-test",
+        "text": "Проверить микрофон",
+        "rect": {
+          "x": 32,
+          "y": 461,
+          "width": 179.828125,
+          "height": 28,
+          "top": 461,
+          "right": 211.828125,
+          "bottom": 489,
+          "left": 32
+        }
+      }
+    ],
+    "violations": []
+  },
+  {
+    "id": "S5-blocked",
+    "lang": "ru",
+    "width": 430,
+    "filename": "S5-blocked.ru.430.png",
+    "url": "/settings/microphone",
+    "scroll": 430,
+    "h1": [
+      "Микрофон"
+    ],
+    "actions": [],
+    "violations": []
+  }
+]

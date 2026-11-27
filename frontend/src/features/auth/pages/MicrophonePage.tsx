@@ -36,8 +36,9 @@ export function MicrophonePage() {
 
   useEffect(() => {
     let cancelled = false;
+    const abort = new AbortController();
     let stop: (() => void) | undefined;
-    openMicCheck(wanted).then((check) => {
+    openMicCheck(wanted, { signal: abort.signal }).then((check) => {
       if (cancelled) { check.stop(); return; }
       stop = check.stop;
       setDevices(check.devices.map((d, i) => ({ value: d.deviceId, label: d.label || `${t("features.auth.mic.device")} ${i + 1}` })));
@@ -51,7 +52,7 @@ export function MicrophonePage() {
     }).catch((error: unknown) => {
       if (!cancelled) setPhase(error instanceof MicrophoneError && error.kind === "mic-missing" ? "missing" : "blocked");
     });
-    return () => { cancelled = true; stop?.(); };
+    return () => { cancelled = true; stop?.(); abort.abort(); };
   }, [wanted, run, t]);
 
   const restart = (device?: string) => {
@@ -72,9 +73,11 @@ export function MicrophonePage() {
     try {
       const res = await complete.mutateAsync();
       if (!alive.current) return;
-      if (res.ok) {
-        if (res.value.stage === "active" && deviceId) saveMicrophone(res.value.accountId, deviceId);
-        toast({ title: t("features.auth.mic.welcome") });
+      if (res.ok && res.value.stage === "active") {
+        if (deviceId) {
+          saveMicrophone(res.value.accountId, { deviceId, label: devices.find((device) => device.value === deviceId)?.label ?? "" });
+        }
+        toast({ title: t(res.value.welcomeCredits > 0 ? "features.auth.mic.welcome" : "features.auth.mic.welcomeNoCredits") });
         navigate("/new", { replace: true });
         client.setQueryData(qk.session, res.value);
         return;

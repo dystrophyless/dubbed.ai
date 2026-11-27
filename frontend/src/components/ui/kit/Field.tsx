@@ -6,6 +6,8 @@ import s from "./Field.module.css";
 
 type FieldFrame = {
   label: ReactNode;
+  /** the label stays for assistive tech but is not drawn (a settings row already shows it beside the field) */
+  hideLabel?: boolean;
   hint?: ReactNode;
   error?: ReactNode;
   optional?: boolean;
@@ -13,11 +15,11 @@ type FieldFrame = {
 };
 
 /** Label + control + hint / error. The error replaces the hint and is linked with aria-describedby. */
-function Frame({ id, label, hint, error, optional, className, children, extra }: FieldFrame & { id: string; children: ReactNode; extra?: ReactNode }) {
+function Frame({ id, label, hideLabel, hint, error, optional, className, children, extra }: FieldFrame & { id: string; children: ReactNode; extra?: ReactNode }) {
   const { t } = useTranslation();
   return (
     <div className={cx(s.field, className)}>
-      <label className={s.label} htmlFor={id}>
+      <label className={cx(s.label, hideLabel && "sr-only")} htmlFor={id}>
         {label}
         {optional && <>{" "}<span className={s.optional}>{t("kit.optional")}</span></>}
       </label>
@@ -37,11 +39,11 @@ function Frame({ id, label, hint, error, optional, className, children, extra }:
 
 type InputProps = Omit<ComponentPropsWithRef<"input">, "size"> & FieldFrame & { icon?: ReactNode };
 
-export function TextField({ label, hint, error, optional, className, icon, id, disabled, ...input }: InputProps) {
+export function TextField({ label, hideLabel, hint, error, optional, className, icon, id, disabled, ...input }: InputProps) {
   const auto = useId();
   const fid = id ?? auto;
   return (
-    <Frame id={fid} label={label} hint={hint} error={error} optional={optional} className={className}>
+    <Frame id={fid} label={label} hideLabel={hideLabel} hint={hint} error={error} optional={optional} className={className}>
       <div className={s.box} data-invalid={error ? "" : undefined} data-disabled={disabled ? "" : undefined}>
         {icon && <span className={s.adornment} aria-hidden="true">{icon}</span>}
         <input

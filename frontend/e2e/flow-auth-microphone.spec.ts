@@ -81,7 +81,7 @@ test.describe("US4 — microphone check", () => {
     await signUpToMicrophone(page, EMAIL, GOOD_PASSWORD);
     await expect(page.getByTestId("mic-heard")).toBeVisible({ timeout: 25_000 });
 
-    const failure = await failNextServiceCall(page, ["accounts", "sessions", "kv"]); // the activation call
+    const failure = await failNextServiceCall(page, ["accounts", "sessions", "kv", "photos"]); // the activation commit
     await page.getByTestId("mic-finish").click();
     const alert = page.getByTestId("auth-service-error");
     await expect(alert).toBeVisible();

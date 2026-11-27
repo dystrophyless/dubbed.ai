@@ -47,3 +47,18 @@ The mock already handles many of these (0.1.1–0.1.9); they are listed so the s
 - `services/mock/auth.ts:164–175` — activation commits stage `active` before the data database is opened and seeded;
   if that open fails, `completeMicrophone` returns `storage` after the stage changed and without a session event. The
   server must activate and grant the welcome credits in one transaction.
+
+## Settings (005)
+
+- Delete an account in one server transaction: registry, sessions, codes, projects, takes, results, credits, history,
+  slots; stop running preparation with no further charge or refund; revoke every session; delete stored media after
+  commit (FR-011, FR-012; `specs/005-settings-mock/research.md` R3).
+- Keep a keyed (server-secret) hash of every email that received welcome credits, written in the deletion transaction,
+  and check it when an account is created, so the 120 credits are never granted twice to one email (FR-013, R4).
+- Password change: validate the active session and the new password server-side, and revoke the account's other sessions
+  in the transaction that updates the password (FR-007, FR-008, R2).
+- Saved cards: store only the payment provider's customer / payment-method references; add cards through the provider's
+  hosted setup flow; charge saved cards off-session with idempotency keys, handle 3-D Secure / "requires action" by
+  sending the user to the provider; detach a card at the provider when it is removed or the account is deleted
+  (FR-018…FR-022; `specs/005-settings-mock/research.md` R10–R11).
+- Profile photos: validate type and size server-side, re-encode, strip metadata (FR-024, R12).

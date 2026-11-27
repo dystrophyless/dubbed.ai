@@ -9,8 +9,8 @@ export type SignInViewState = "default" | "submitting" | "wrong-credentials" | "
 
 export type SignInViewProps = {
   state: SignInViewState;
-  /** the Google stand-in was cancelled or failed and sent the user back here */
-  notice?: "google-cancelled" | "google-failed";
+  /** the Google stand-in was cancelled or failed and sent the user back here, or the account was just deleted (005) */
+  notice?: "google-cancelled" | "google-failed" | "account-deleted";
   /** values kept in the fields (typed before an error, or the email after wrong credentials) */
   initial?: { email: string; password: string };
   /** set by the page after a submit with an empty or malformed email / empty password */

@@ -199,6 +199,8 @@ describe("history database upgrade", () => {
     expect(history.filter((r) => r.kind === "run")).toHaveLength(existing ? 2 : 0);
     expect(history.filter((r) => r.kind === "adjustment")).toHaveLength(existing ? 1 : 0);
     expect(await upgraded.getAll("purchases")).toEqual([]);
+    expect(await upgraded.getAll("cards")).toEqual([]);
+    expect(await upgraded.getAll("cardSetups")).toEqual([]);
     if (existing) {
       expect(history.find((r) => r.kind === "welcome")?.at).toBe(T0 - 1000);
       expect(history).toContainEqual(expect.objectContaining({ kind: "run", projectId: "ready", projectName: draft.name, state: "charged", charged: 73 }));
@@ -206,5 +208,44 @@ describe("history database upgrade", () => {
       for (const row of history) if (row.kind === "run") expect(await upgraded.get("projects", row.projectId)).toMatchObject({ runId: row.id });
       expect(88 + 13).toBe(history.filter((r) => r.kind !== "run").reduce((sum, r) => sum + r.amount, 0) - 73);
     } else expect(history).toEqual([expect.objectContaining({ kind: "welcome", amount: 120 })]);
+  });
+});
+
+describe("atomic saved-card purchase history", () => {
+  const services = createMockServices();
+  beforeEach(async () => {
+    await signInTestDemo();
+    await services.demo!.reset();
+    await signInTestDemo();
+    await services.demo!.set({ paymentDelayMs: 0 });
+  });
+  afterEach(() => vi.restoreAllMocks());
+
+  it.each(["saved", "checkout"] as const)("aborting %s payment rolls back card saving, purchase, history, balance and slots together", async (kind) => {
+    const setup = await services.cards.startCardSetup("/settings/payment");
+    if (!setup.ok) throw new Error(setup.error);
+    const added = await services.cards.completeCardSetup(setup.value.id, "visa-4242");
+    if (!added.ok || !added.value.card) throw new Error("Card setup failed");
+    // Use the catalog's actual pack ID rather than relying on labels.
+    const pack = (await services.credits.packs())[0]!;
+    const checkout = kind === "checkout" ? await services.credits.startPurchase(pack.id, null) : null;
+    const before = {
+      cards: await services.cards.list(), purchases: await db.getAll("purchases"),
+      history: await rows(), account: await services.account.get(),
+    };
+    const original = db.write;
+    vi.spyOn(db, "write").mockImplementationOnce((stores, work, signal, scope) => original(stores, async (s) => {
+      const result = await work(s);
+      s.history.transaction.abort();
+      return result;
+    }, signal, scope));
+    const outcome = kind === "saved"
+      ? await services.credits.startPurchase(pack.id, null, { cardId: added.value.card.id })
+      : checkout?.ok ? await services.credits.pay(checkout.value.id, { saveCard: true }) : null;
+    expect(outcome).toEqual({ ok: false, error: "storage" });
+    expect(await rows()).toEqual(before.history);
+    expect(await services.account.get()).toEqual(before.account);
+    expect(await services.cards.list()).toEqual(before.cards);
+    expect(await db.getAll("purchases")).toEqual(before.purchases);
   });
 });

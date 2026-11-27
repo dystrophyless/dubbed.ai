@@ -18,12 +18,13 @@ export function Tag({ tone = "neutral", size = "md", overline, dot, icon, childr
   );
 }
 
-/** Avatar: photo or initials on the track fill with the Clean avatar ring (comment-thread-clean.md:424). */
+/** Avatar: photo or initials on the track fill with the Clean avatar ring (comment-thread-clean.md:424). 64 / 80 = the Settings profile photo. */
 /** `decorative`: inside a control that already names the person/account — hidden from assistive tech. */
-export function Avatar({ name, src, size = 32, decorative }: { name: string; src?: string; size?: 24 | 32 | 40; decorative?: boolean }) {
+/** `tone="accent"`: initials on the accent tint (the pack's profile-menu identity avatar). */
+export function Avatar({ name, src, size = 32, decorative, tone = "neutral" }: { name: string; src?: string; size?: 24 | 32 | 40 | 64 | 80; decorative?: boolean; tone?: "neutral" | "accent" }) {
   const initials = name.split(/\s+/).filter(Boolean).slice(0, 2).map((w) => w[0]!.toUpperCase()).join("");
   return (
-    <span className={cx(s.avatar, s[`avatar-${size}`])} role={decorative ? undefined : "img"} aria-label={decorative ? undefined : name} aria-hidden={decorative || undefined}>
+    <span className={cx(s.avatar, s[`avatar-${size}`], tone === "accent" && s.avatarAccent)} role={decorative ? undefined : "img"} aria-label={decorative ? undefined : name} aria-hidden={decorative || undefined}>
       {src ? <img src={src} alt="" /> : initials}
     </span>
   );

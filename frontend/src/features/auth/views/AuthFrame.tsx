@@ -92,8 +92,16 @@ export function ServiceAlert({ onRetry, disabled }: { onRetry: () => void; disab
 }
 
 /** Notice after the Google stand-in was cancelled or failed (sign-in and sign-up) */
-export function GoogleNotice({ kind }: { kind: "google-cancelled" | "google-failed" }) {
+export function GoogleNotice({ kind }: { kind: "google-cancelled" | "google-failed" | "account-deleted" }) {
   const { t } = useTranslation();
+  if (kind === "account-deleted") {
+    /* one-shot note after the user deleted their account (feature 005) */
+    return (
+      <div data-testid="auth-notice" data-kind={kind}>
+        <Alert tone="success" title={t(`${K}.deletedNotice.title`)}>{t(`${K}.deletedNotice.text`)}</Alert>
+      </div>
+    );
+  }
   return (
     <div data-testid="auth-notice" data-kind={kind}>
       <Alert tone={kind === "google-failed" ? "danger" : "info"} title={t(`${K}.googleNotice.${kind === "google-failed" ? "failedTitle" : "cancelledTitle"}`)}>

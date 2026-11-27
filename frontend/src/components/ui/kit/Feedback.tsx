@@ -15,9 +15,13 @@ const TONE_ICON: Record<Tone, IconName> = { info: "info", success: "success", wa
  * Modal dialog. Focus moves in and is trapped; Escape and the close button call onClose; focus returns to the opener.
  * Destructive confirmations put the destructive button last (rightmost) and name the action ("Delete project").
  */
+/**
+ * Dialog. `sheet`: below 768px it becomes a bottom sheet (full width, rounded top, grab handle, slides up, safe-area
+ * padding) — for actions opened from tappable phone rows; centred card above 768px either way.
+ */
 export function Dialog({
-  open, onClose, title, children, footer, role = "dialog", "data-testid": testId,
-}: { open: boolean; onClose: () => void; title: ReactNode; children?: ReactNode; footer?: ReactNode; role?: "dialog" | "alertdialog"; "data-testid"?: string }) {
+  open, onClose, title, children, footer, role = "dialog", sheet, "data-testid": testId,
+}: { open: boolean; onClose: () => void; title: ReactNode; children?: ReactNode; footer?: ReactNode; role?: "dialog" | "alertdialog"; sheet?: boolean; "data-testid"?: string }) {
   const { t } = useTranslation();
   const id = useId();
   const ref = useRef<HTMLDivElement>(null);
@@ -51,7 +55,7 @@ export function Dialog({
   }, [open]);
   if (!open) return null;
   return createPortal(
-    <div className={s.backdrop} onPointerDown={(e) => e.target === e.currentTarget && onClose()}>
+    <div className={s.backdrop} data-sheet={sheet ? "" : undefined} onPointerDown={(e) => e.target === e.currentTarget && onClose()}>
       <div ref={ref} role={role} aria-modal="true" aria-labelledby={`${id}-title`} tabIndex={-1} className={s.dialog} data-testid={testId}>
         <div className={s.dialogHead}>
           <h2 className={s.dialogTitle} id={`${id}-title`}>{title}</h2>

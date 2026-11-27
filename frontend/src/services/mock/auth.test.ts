@@ -181,6 +181,7 @@ describe("email onboarding", () => {
       const results = await Promise.all([services.auth.completeMicrophone(), services.auth.completeMicrophone()]);
       secrets.check(...results);
       for (const result of results) expect(result).toMatchObject({ ok: true, value: { stage: "active" } });
+      expect(results.map((result) => result.ok && result.value.welcomeCredits).sort()).toEqual([0, 120]);
       expect(events).toEqual([{ kind: "session" }]);
       const activatedAt = (await authDb.currentAccount())!.activatedAt;
       expect(activatedAt).toEqual(expect.any(Number));
@@ -191,7 +192,7 @@ describe("email onboarding", () => {
       await services.demo!.set({ balance: 90 });
       const repeated = await services.auth.completeMicrophone();
       secrets.check(repeated);
-      expect(repeated).toMatchObject({ ok: true, value: { stage: "active" } });
+      expect(repeated).toMatchObject({ ok: true, value: { stage: "active", welcomeCredits: 0 } });
       expect((await services.account.get()).balance).toBe(90);
       expect((await authDb.currentAccount())!.activatedAt).toBe(activatedAt);
       expect((await db.getAll<{ id: string }>("history")).filter((row) => row.id === "welcome")).toHaveLength(1);
@@ -237,7 +238,8 @@ describe("password sign-in", () => {
     const events: unknown[] = [];
     const off = services.subscribe((event) => events.push(event));
     try {
-      expect(await signIn(" DEMO@DUBBED.TEST ")).toEqual({ ok: true, value: { accountId: "demo", email: "demo@dubbed.test", stage: "active", hasPassword: true, googleName: null } });
+      expect(await signIn(" DEMO@DUBBED.TEST ")).toEqual({ ok: true, value: { accountId: "demo", email: "demo@dubbed.test", stage: "active", hasPassword: true, googleName: null,
+        displayName: null, hasPhoto: false, createdAt: expect.any(Number) } });
       const first = await authDb.read(["kv"], (s) => authDb.req(s.kv.get("current")));
       expect(await services.auth.session()).toMatchObject({ accountId: "demo" });
       expect((await signIn()).ok).toBe(true);
@@ -353,7 +355,8 @@ describe("Google sign-in", () => {
   });
 
   it("links the demo account without replacing its password or stage or creating a second account", async () => {
-    expect(await google(" DEMO@DUBBED.TEST ", "Demo Name")).toEqual({ ok: true, value: { accountId: "demo", email: "demo@dubbed.test", stage: "active", hasPassword: true, googleName: "Demo Name" } });
+    expect(await google(" DEMO@DUBBED.TEST ", "Demo Name")).toEqual({ ok: true, value: { accountId: "demo", email: "demo@dubbed.test", stage: "active", hasPassword: true, googleName: "Demo Name",
+      displayName: "Demo Name", hasPhoto: false, createdAt: expect.any(Number) } });
     expect(await authDb.read(["accounts"], (s) => authDb.req(s.accounts.count()))).toBe(1);
     expect((await signIn()).ok).toBe(true);
   });
@@ -378,6 +381,7 @@ describe("Google sign-in", () => {
     try {
       expect(await google(" NEW@EXAMPLE.COM ")).toEqual({ ok: true, value: {
         accountId: before.id, email: before.email, stage: nextStage, hasPassword: true, googleName: "Google Person",
+        displayName: null, hasPhoto: false, createdAt: before.createdAt,
       } });
       expect(events).toEqual([{ kind: "session" }]);
       expect(await authDb.currentAccount()).toEqual({ ...before, google: { name: "Google Person" }, stage: nextStage });
@@ -628,7 +632,8 @@ describe("mock auth foundation", () => {
     const off = services.subscribe((event) => events.push(event));
     try {
       await services.demo!.set({ signin: true });
-      expect(await services.auth.session()).toEqual({ accountId: "demo", email: "demo@dubbed.test", stage: "active", hasPassword: true, googleName: null });
+      expect(await services.auth.session()).toEqual({ accountId: "demo", email: "demo@dubbed.test", stage: "active", hasPassword: true, googleName: null,
+        displayName: null, hasPhoto: false, createdAt: expect.any(Number) });
       await authDb.write(["sessions"], (s) => s.sessions.put({ id: "other-session", accountId: "demo", createdAt: 1, revokedAt: null }));
       await services.auth.signOut();
       expect(await services.auth.session()).toBeNull();

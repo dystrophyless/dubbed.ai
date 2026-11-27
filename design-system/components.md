@@ -49,20 +49,21 @@ If the owner rejects a patch: remove its entry from the script / CSS and re-run 
 |---|---|
 | `Card`, `CardHeader`, `CardBody`, `CardFooter`, `Divider` | the one surface: white, 10px radius, `--shadow-card`; no card-in-card |
 | `PageHeader`, `Heading`, `Text`, `Overline` | page titles use the derived h1/h2/display scale (audit §8; approved by the owner 2026-11-02) |
-| `TextField`, `PasswordField`, `TextArea` | 32px (36px + 16px text on touch); hint → error; `optional` marker |
+| `TextField`, `PasswordField`, `TextArea` | 32px (36px + 16px text on touch); hint → error; `optional` marker; `TextField hideLabel` keeps the label readable by assistive technology and is approved for Settings rows with a visible label beside the field (2026-11-26) |
 | `Select` | own listbox (never native); keyboard, type-ahead, portal |
 | `Checkbox`, `RadioGroup`, `Switch` | filter-menu box language; switch is derived |
 | `Menu` | menu button pattern, portal, danger items last |
 | `Tooltip` | Clean white tip; hover after 380ms or keyboard focus; never the only label |
-| `Dialog` | focus trap, Escape, focus return; destructive action last |
+| `Dialog` | Focus trap, Escape, focus return. Destructive action last. The `sheet` option approved with Settings (2026-11-26) displays a bottom sheet below 768 px with bottom safe-area padding. |
 | `Toaster` + `toast()` | Zustand store; bottom-right desktop, bottom-centre phone; max 3 |
 | `Alert`, `EmptyState`, `ProgressBar`, `Spinner` | tones info / success / warning / danger / neutral ; links inside an Alert use `--color-accent-strong` (AA on the tinted wash) |
-| `Tag`, `Avatar`, `Pagination`, `TextLink`, `BackLink` | |
+| `Tag`, `Avatar`, `Pagination`, `TextLink`, `BackLink` | Avatar 24 / 32 / 40. Settings adds **64 / 80** sizes and `tone="accent"` for initials on the accent tint (approved 2026-11-26). |
 | `StepProgress` | (Phase 4, processing) multi-step server work in one block: the `ThinkingLoader` pill names the running step and rolls to the next (spinner → check when `done`), a quiet meta line beside it ("Step 2 of 3 · About a minute left"; the slot is always reserved, so nothing moves when it appears or wraps on phones), and one 6px segment per step that fill one after another (`fraction` = the running step's estimate; 0 = boundaries only). The segments are one `progressbar` (`label`, `valueText` "Step 2 of 3: Finding the lines"); the pill announces each step politely. Fill glides; no motion under `prefers-reduced-motion`. Specimen: `/styleguide#feedback` |
 | `OptionCards` | choose one of 2–4 rich options (credit packs): radio cards, accent ring + wash + check when chosen; one primary elsewhere acts on it; compact rows on phones |
 | `IconTile` | 32/40px tinted tile with one icon (neutral / accent / success / warning / danger) — the kind of a row or panel at a glance |
 | `SkeletonText` | one skeleton line inside a box as tall as the real line — stacked lines keep the text rhythm |
 | `ListGroup` | a quiet group label inside a List ("Today", "31 October"); use with `List dividers={false}` |
+| `usePhone()` | Tracks viewport widths below 1024 px for semantic behavior such as heading levels and focus after navigation. Responsive visibility uses CSS. Approved with Settings on 2026-11-26. |
 | `List`, `ListItem` | rows inside a card (profile-menu row language): leading · title + muted line · trailing · actions; a row with `to`/`onClick` is one link; `⋯` sits outside it |
 
 Popovers (`usePopover.ts`): fixed position in a portal, flip above when there is no room, clamped 8px inside the

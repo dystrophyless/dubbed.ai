@@ -137,6 +137,7 @@ test.describe("US1 — sign up", () => {
     await passCooldown(page);
     const resend = page.getByRole("button", { name: "Resend code" });
     await expect(resend).toBeVisible();
+    const previousCode = await readDemoCode(page);
 
     const hold = await holdServiceStores(page, VERIFY_RESEND_STORES);
     await resend.click();
@@ -147,7 +148,13 @@ test.describe("US1 — sign up", () => {
     await expect(page.getByText("New code sent")).toBeVisible();
     await expect(page.getByLabel(/Verification code/)).toBeEnabled();
     await expect(page.getByRole("button", { name: "Use a different email" })).toBeEnabled();
-    await typeCode(page, await readDemoCode(page));
+    // The new query and keyed code field must both finish their resend transition.
+    await expect.poll(async () => {
+      const code = ((await page.getByTestId("auth-demo-code").textContent()) ?? "").replace(/\D/g, "");
+      return /^\d{6}$/.test(code) && code !== previousCode;
+    }).toBe(true);
+    // Exercise one-time-code autofill atomically: zero-delay key events with a mocked clock can race the OTP caret's RAF.
+    await page.getByLabel(/Verification code/).fill(await readDemoCode(page));
     await expect(page).toHaveURL(/\/sign-up\/microphone$/);
   });
 

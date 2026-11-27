@@ -2,6 +2,7 @@ import { signInTestDemo } from "./test-auth";
 import { afterEach, beforeEach, describe, expect, it, vi } from "vitest";
 import { projectId, type ProjectId } from "../contracts";
 import { createMockServices } from "./index";
+import * as accountLock from "./account-data-lock";
 import * as db from "./db";
 
 /* The mock adapter's money and lifecycle rules over fake IndexedDB (SC-003, SC-004). Media paths need a browser: e2e. */
@@ -38,12 +39,12 @@ async function beforeNextWrite(action: () => Promise<void>, operation: () => Pro
   const write = db.write;
   const spy = vi.spyOn(db, "write");
   let intercepted = false;
-  spy.mockImplementation(async (stores, fn) => {
+  spy.mockImplementation(async (stores, fn, signal, scope) => {
     if (!intercepted) {
       intercepted = true;
       await action();
     }
-    return write(stores, fn);
+    return write(stores, fn, signal, scope);
   });
   try { return await operation(); } finally { spy.mockRestore(); }
 }
@@ -176,10 +177,14 @@ describe("mock adapter", () => {
     await services.projects.start(id);
     at(9_000);
     const otherTab = createMockServices();
-    await beforeNextWrite(async () => {
+    const lock = accountLock.withAccountDataLock;
+    const beforeLock = vi.spyOn(accountLock, "withAccountDataLock").mockImplementationOnce(async (accountId, work) => {
       await otherTab.projects.get(id);
       await otherTab.projects.retry(id);
-    }, () => services.projects.get(id));
+      return lock(accountId, work);
+    });
+    try { await services.projects.get(id); }
+    finally { beforeLock.mockRestore(); }
     expect(await services.projects.get(id)).toMatchObject({ state: "preparing", reserved: 13 });
     expect(await services.account.get()).toMatchObject({ balance: 107, reserved: 13 });
   });

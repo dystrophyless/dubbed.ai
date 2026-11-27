@@ -1,7 +1,7 @@
 import { useEffect, useRef, useState } from "react";
 import { useLocation, useNavigate, useSearchParams } from "react-router";
 import { CreditsView, type CreditsNotice, type CreditsViewState, type HistoryItem } from "@/features/credits/views/CreditsView";
-import { projectId, purchaseId, useAccount, useCreditsHistory, usePacks, useProject, useProjects, usePurchase, useServices, type HistoryRow, type ReturnTo } from "@/services";
+import { projectId, purchaseId, useAccount, useCards, useSession, useCreditsHistory, usePacks, useProject, useProjects, usePurchase, useServices, type HistoryRow, type ReturnTo } from "@/services";
 import { packForNeed } from "@/services/rules/credits";
 import { slotLimitAfterPurchase, slotsOffer } from "@/services/rules/slots";
 
@@ -30,7 +30,7 @@ function toItem(row: HistoryRow): HistoryItem {
     case "adjustment":
       return { id: row.id, kind: row.kind, at: row.at, amount: row.amount };
     case "purchase":
-      return { id: row.id, kind: "purchase", at: row.at, amount: row.amount, credits: row.pack.credits, priceCents: row.pack.price.cents };
+      return { id: row.id, kind: "purchase", at: row.at, amount: row.amount, credits: row.pack.credits, priceCents: row.pack.price.cents, card: row.card ? `${row.card.brand === "visa" ? "Visa" : "Mastercard"} \u2022\u2022\u2022\u2022 ${row.card.last4}` : undefined };
     case "run":
       return {
         id: row.id, kind: "run", at: row.at, amount: row.amount, projectName: row.projectName, runState: row.state,
@@ -46,21 +46,25 @@ function toItem(row: HistoryRow): HistoryItem {
  */
 export function CreditsPage() {
   const location = useLocation();
-  return <CreditsScreen key={`${location.pathname}${location.search}`} />;
+  const session = useSession();
+  return session.data ? <CreditsScreen key={`${session.data.accountId}:${location.pathname}${location.search}`} accountId={session.data.accountId} /> : null;
 }
 
-function CreditsScreen() {
+function CreditsScreen({ accountId }: { accountId: string }) {
   const services = useServices();
   const navigate = useNavigate();
   const [params] = useSearchParams();
   const location = useLocation();
   const purchaseParam = params.get("purchase") ?? undefined;
   const account = useAccount();
+  const cards = useCards(accountId);
+  const scope = { accountId };
+  const [cardChoice, setCardChoice] = useState<string | null | undefined>(undefined);
   const packs = usePacks();
   const projects = useProjects();
   const [page, setPage] = useState(1);
   const history = useCreditsHistory(page);
-  const purchase = usePurchase(purchaseParam);
+  const purchase = usePurchase(purchaseParam, accountId);
   // the context the user came from: the URL (from New dub / a slot-full notice) or, after the payment page, the purchase
   const urlReturn = returnToFromUrl(params, account.data !== undefined && slotsOffer(account.data.slotLimit) === "max");
   const urlProject = useProject(urlReturn?.kind === "new" && !purchaseParam ? urlReturn.projectId : undefined);
@@ -81,12 +85,18 @@ function CreditsScreen() {
   // Abandoned checkouts are cancelled once on open (R5); the purchase we are coming back from is kept.
   // The promise resolves to false when the sweep failed; Buy then repeats it (a failed sweep must not leave stale awaiting purchases).
   const swept = useRef<Promise<boolean> | null>(null);
-  const sweep = () => services.credits.sweep(purchaseParam ? purchaseId(purchaseParam) : undefined).then(() => true, () => false);
+  const sweep = () => services.credits.sweep(purchaseParam ? purchaseId(purchaseParam) : undefined, { accountId }).then(() => true, () => false);
   useEffect(() => {
-    swept.current ??= services.credits.sweep(purchaseParam ? purchaseId(purchaseParam) : undefined).then(() => true, () => false);
-  }, [services, purchaseParam]);
+    swept.current ??= services.credits.sweep(purchaseParam ? purchaseId(purchaseParam) : undefined, { accountId }).then(() => true, () => false);
+  }, [services, purchaseParam, accountId]);
 
   const finished = purchase.data?.ok ? purchase.data.value : null;
+  const cardList = cards.data ?? [];
+  const declinedCard = finished?.state === "declined" ? finished.card : null;
+  const available = cardList.filter((c) => !c.expired);
+  const preferred = declinedCard ? available.find((c) => c.last4 !== declinedCard.last4 || c.brand !== declinedCard.brand)
+    : available.find((c) => c.isDefault) ?? available[0];
+  const selectedCard = cardChoice === null ? null : cardChoice === undefined ? preferred ?? null : available.find((c) => c.id === cardChoice) ?? preferred ?? null;
   const packList = (packs.data ?? []).map((p) => ({ id: p.id, credits: p.credits, priceCents: p.price.cents, best: p.best }));
   const declinedPack = finished?.state === "declined" || finished?.state === "completed" ? finished.pack.id : null;
   const returnTo: ReturnTo = purchaseParam ? (finished?.returnTo ?? null) : urlReturn;
@@ -99,7 +109,7 @@ function CreditsScreen() {
     buyFailed ? { kind: "buy-error" }
       : finished?.state === "completed" && account.data
       ? { kind: "success", credits: finished.pack.credits, balance: account.data.balance, slotLimit: finished.slotsBefore !== null && finished.slotsAfter !== null && finished.slotsAfter > finished.slotsBefore ? finished.slotsAfter : null }
-      : finished?.state === "declined" ? { kind: "declined" }
+      : finished?.state === "declined" ? finished.card ? { kind: "card-declined", card: `${finished.card.brand === "visa" ? "Visa" : "Mastercard"} \u2022\u2022\u2022\u2022 ${finished.card.last4}` } : { kind: "declined" }
       : purchaseParam ? null
       : urlReturn?.kind === "new" && projectName ? { kind: "shortfall", need: urlReturn.need, projectName }
       : urlReturn?.kind === "slots" && account.data ? { kind: "slots", limit: account.data.slotLimit, next: slotLimitAfterPurchase(account.data.slotLimit) }
@@ -114,11 +124,11 @@ function CreditsScreen() {
   // every read the page shows takes part: the project names behind a reserve, and the project of a shortfall notice
   const needsProjects = (account.data?.reserved ?? 0) > 0;
   const readsProject = urlReturn?.kind === "new" && !purchaseParam;
-  const failed = account.isError || packs.isError || history.isError || (readsPurchase && purchase.isError)
+  const failed = cards.isError || account.isError || packs.isError || history.isError || (readsPurchase && purchase.isError)
     || (needsProjects && projects.isError) || (readsProject && urlProject.isError);
   // after a completed purchase nothing is shown from an account that may predate it: wait for a read made on this page
   const awaitingAccount = finished?.state === "completed" && !account.isError && account.dataUpdatedAt < now; // polling refetches never put it back
-  const pending = account.isPending || packs.isPending || history.isPending || (readsPurchase && purchase.isPending) || awaitingAccount
+  const pending = cards.isPending || account.isPending || packs.isPending || history.isPending || (readsPurchase && purchase.isPending) || awaitingAccount
     || (needsProjects && projects.isPending) || (readsProject && urlProject.isPending);
   const state: CreditsViewState = failed ? "error" : pending ? "loading" : buying ? "purchasing" : rows.length === 0 ? "empty-history" : "default";
 
@@ -145,10 +155,14 @@ function CreditsScreen() {
         setBuyFailed(true);
         return;
       }
-      const result = await services.credits.startPurchase(packId, returnTo);
+      const result = await services.credits.startPurchase(packId, returnTo, selectedCard ? { cardId: selectedCard.id } : undefined, scope);
       if (result.ok) {
         if (live()) {
           navigated = true;
+          if (result.value.state !== "awaiting") {
+            navigate(`/credits?purchase=${encodeURIComponent(result.value.id)}`, { replace: true });
+            return;
+          }
           if (purchaseParam) {
             // Back from the payment page must land on a clean Credits, not on the outcome of the previous purchase
             const clean = new URLSearchParams(params);
@@ -158,11 +172,11 @@ function CreditsScreen() {
           }
           navigate(result.value.checkoutUrl); // pushed: the browser back button returns here (and cancels the payment)
         } else {
-          void services.credits.cancelPurchase(result.value.id).catch(() => undefined); // the page was left: abandoned
+          void services.credits.cancelPurchase(result.value.id, scope).catch(() => undefined); // the page was left: abandoned
         }
         return;
       }
-      if (live()) setBuyFailed(true);
+      if (live()) { setBuyFailed(true); if (!result.ok && result.error === "card") { setCardChoice(undefined); void cards.refetch(); } }
     } catch {
       if (live()) setBuyFailed(true); // the page returns to its normal state with the alert; Buy is the retry
     } finally {
@@ -185,6 +199,8 @@ function CreditsScreen() {
       packId={packId}
       onPackChange={setChosen}
       onBuy={() => void buy()}
+      payment={cardList.length > 0 ? { cards: cardList.map((c) => ({ id: c.id, brand: c.brand === "visa" ? "Visa" : "Mastercard", last4: c.last4, expired: c.expired })),
+        cardId: selectedCard?.id ?? null, onCard: (id) => { if (!buyingRef.current) setCardChoice(id); } } : undefined}
       notice={notice}
       onBack={backTo ? () => navigate(backTo) : undefined}
       backTo={returnTo?.kind === "slots" && returnTo.from === "projects" ? "projects" : "new"}
@@ -194,6 +210,7 @@ function CreditsScreen() {
       pages={history.data?.pages ?? 1}
       onPage={setPage}
       onRetry={() => {
+        void cards.refetch();
         void account.refetch();
         void packs.refetch();
         void history.refetch();

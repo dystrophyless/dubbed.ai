@@ -4,6 +4,21 @@ All notable changes to Dubbed. The format follows [Keep a Changelog](https://kee
 project uses [Semantic Versioning](https://semver.org/) — 0.x while in development: a feature raises the minor version,
 fixes raise the patch.
 
+## [0.5.0] — 2026-11-27
+
+Feature 005 — Settings on mock services (`specs/005-settings-mock/`).
+
+### Added
+
+- Settings sections for profile, account, payment methods and microphone, with a section list on phones.
+- Profile name and photo editing, password changes, and account deletion with a preview of the data and credits affected.
+- Microphone testing and device selection in Settings. The recording studio uses the saved device when available.
+- Saved demo cards, purchases with a saved card, and an option to save a card during checkout.
+
+### Changed
+
+- Activation confirms a 120-credit grant only when credits are awarded. Re-registering a deleted email does not grant credits again.
+
 ## [0.4.1] — 2026-11-17
 
 Fixes from the first Codex review of PR #86.

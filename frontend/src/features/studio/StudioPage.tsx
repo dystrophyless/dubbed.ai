@@ -78,7 +78,7 @@ function StudioLoading() {
       index={0} total={1} dir="none" isDone={() => false} lineText="" rec="idle" elapsed={0} windowSeconds={1}
       playing="none" hasTake={false} live={false} rerecord={false} freshCount={0} canPrev={false} canNext={false}
       originalPeaks={[]} takePeaks={[]} videoSrc="" videoRef={videoRef}
-      volume={0.8} onVolume={noop} recordBlock={null} onRetryRecordBlock={noop} settingsHref="/settings"
+      volume={0.8} onVolume={noop} recordBlock={null} onRetryRecordBlock={noop} settingsHref="/settings/microphone"
       askLeave={false} askBuild={false}
       onExit={() => navigate("/projects")}
       onStay={noop} onLeaveNoSave={noop} onLeaveSave={noop} onCloseAskBuild={noop} onLeaveNoBuild={noop} onBuild={noop}
@@ -420,7 +420,7 @@ function StudioTurn({ project, turns, takes, sourceUrl, index, rerecord }: TurnP
     onVolume: setVolume,
     recordBlock: block,
     onRetryRecordBlock: () => void retryBlock(),
-    settingsHref: "/settings",
+    settingsHref: "/settings/microphone",
     askLeave,
     askBuild,
     onExit: exit,

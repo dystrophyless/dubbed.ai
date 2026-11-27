@@ -33,3 +33,4 @@ export { Avatar, BackLink, IconTile, Pagination, Tag, TextLink, type TagTone } f
 export { List, ListGroup, ListItem } from "./kit/List";
 export { OptionCards, type OptionCard } from "./kit/OptionCards";
 export { StepProgress } from "./kit/StepProgress";
+export { isPhone, usePhone } from "./kit/usePhone";

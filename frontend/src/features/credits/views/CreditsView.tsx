@@ -4,7 +4,7 @@ import { Icon, type IconName } from "@/components/icons";
 import { Container, Show, Stack } from "@/components/layout";
 import {
   Alert, Button, Card, CardFooter, CardHeader, EmptyState, IconTile, List, ListGroup, ListItem, NumberTicker, OptionCards,
-  PageHeader, Pagination, SkeletonText, Text, TextLink,
+  Menu, PageHeader, Pagination, SkeletonText, Text, TextLink,
 } from "@/components/ui";
 import { formatMoney, minutesOf, timeFormatter } from "../format";
 import type { SlotsOffer } from "../slots";
@@ -19,7 +19,7 @@ export type RunState = "reserved" | "charged" | "returned" | "partly_charged" | 
 /** One history row. `at` is epoch ms; `amount` is the signed effect on spendable + reserved credits. */
 export type HistoryItem =
   | { id: string; kind: "welcome"; at: number; amount: number }
-  | { id: string; kind: "purchase"; at: number; amount: number; credits: number; priceCents: number }
+  | { id: string; kind: "purchase"; at: number; amount: number; credits: number; priceCents: number; /** "Visa •••• 4242" when the card is known (feature 005) */ card?: string }
   | { id: string; kind: "adjustment"; at: number; amount: number }
   | {
       id: string; kind: "run"; at: number; amount: number; projectName: string; runState: RunState;
@@ -33,10 +33,15 @@ export type CreditsNotice =
   /** `slotLimit` = the limit this purchase produced; null when it did not raise it (already 50, or an old purchase) */
   | { kind: "success"; credits: number; balance: number; slotLimit: number | null }
   | { kind: "declined" }
+  /** a saved card was declined: nothing charged; `card` is its name ("Visa •••• 4242") */
+  | { kind: "card-declined"; card: string }
   | { kind: "buy-error" }
   | { kind: "shortfall"; need: number; projectName: string }
   /** arrived from a slots notice: `limit` is the current limit, `next` what a purchase leads to (2 → 10, else +5) */
   | { kind: "slots"; limit: number; next: number };
+
+/** A saved card the user can pay with (feature 005). */
+export type PayCard = { id: string; brand: string; last4: string; expired?: boolean };
 
 export type CreditsViewProps = {
   state: CreditsViewState;
@@ -48,6 +53,14 @@ export type CreditsViewProps = {
   onPackChange: (id: string) => void;
   /** presses of Buy are ignored while `state` is "purchasing" */
   onBuy: () => void;
+  /** saved-card payment (feature 005); absent or no cards = the 002 checkout page */
+  payment?: {
+    /** default first */
+    cards: PayCard[];
+    /** the card Buy pays with; null = "Pay with another card" (the provider page) */
+    cardId: string | null;
+    onCard: (id: string | null) => void;
+  };
   notice: CreditsNotice | null;
   /** "Back to New dub" — present only when the user came from New dub or a slot-full notice */
   onBack?: () => void;
@@ -102,6 +115,8 @@ export function CreditsView(p: CreditsViewProps) {
   const n = (v: number) => fmt.format(v);
   const backAvailable = Boolean(p.onBack && p.notice?.kind === "success");
   const noticeSaysSlots = p.notice?.kind === "slots" || (p.notice?.kind === "success" && p.notice.slotLimit !== null);
+  const payCard = p.payment && p.payment.cardId ? p.payment.cards.find((c) => c.id === p.payment!.cardId && !c.expired) ?? null : null;
+  const cardName = (c: PayCard) => t(`${C}.pay.card`, { brand: c.brand, last4: c.last4 });
   const showSlotsLine = !loading && !noticeSaysSlots && p.slots !== undefined && p.slots.offer !== "max";
 
   return (
@@ -123,7 +138,7 @@ export function CreditsView(p: CreditsViewProps) {
           </Card>
         ) : (
           <>
-            {!loading && p.notice && <Notice notice={p.notice} n={n} onBack={backAvailable ? p.onBack : undefined} backTo={p.backTo ?? "new"} />}
+            {!loading && p.notice && <Notice notice={p.notice} n={n} onBack={backAvailable ? p.onBack : undefined} backTo={p.backTo ?? "new"} onPayOther={p.payment ? () => p.payment!.onCard(null) : undefined} />}
 
             <Card padding="lg" aria-busy={loading || undefined} data-testid="credits-balance">
               <div className={s.balance}>
@@ -178,21 +193,46 @@ export function CreditsView(p: CreditsViewProps) {
                   />
                 )}
                 {showSlotsLine && p.slots && <SlotsLine slots={p.slots} />}
-                {buying && <Alert tone="info" title={t(`${C}.checkoutTitle`)}>{t(`${C}.checkoutText`)}</Alert>}
+                {buying && !payCard && <Alert tone="info" title={t(`${C}.checkoutTitle`)}>{t(`${C}.checkoutText`)}</Alert>}
               </div>
               <CardFooter>
                 <span>{t(`${C}.packsNote`)}</span>
-                <Button
-                  size="lg"
-                  variant={backAvailable ? "secondary" : "primary"}
-                  loading={buying}
-                  disabled={loading}
-                  icon={<Icon name="purchase" />}
-                  onClick={buying ? undefined : p.onBuy}
-                  data-testid="credits-buy"
-                >
-                  {chosen && t(`${C}.buyPack`, { credits: n(chosen.credits), price: formatMoney(chosen.priceCents) })}
-                </Button>
+                <span className={s.buyRow} data-saved-cards={Boolean(p.payment?.cards.length) || undefined}>
+                  {p.payment && p.payment.cards.length > 0 && (
+                    <Menu
+                      label={t(`${C}.pay.changeLabel`)}
+                      trigger={(m) => <Button variant="ghost" size="lg" disabled={loading || buying} data-testid="credits-change-card" {...m}>{t(`${C}.pay.change`)}</Button>}
+                      items={[
+                        ...p.payment.cards.map((c) => ({
+                          id: c.id,
+                          label: c.expired ? t(`${C}.pay.expired`, { card: cardName(c) }) : cardName(c),
+                          icon: c.id === p.payment!.cardId ? <Icon name="check" /> : undefined,
+                          disabled: c.expired,
+                          onSelect: () => p.payment!.onCard(c.id),
+                        })),
+                        { id: "sep", separator: true as const },
+                        { id: "other", label: t(`${C}.pay.other`), icon: p.payment.cardId === null ? <Icon name="check" /> : undefined, onSelect: () => p.payment!.onCard(null) },
+                      ]}
+                    />
+                  )}
+                  <Button
+                    className={s.buyButton}
+                    size="lg"
+                    variant={backAvailable ? "secondary" : "primary"}
+                    loading={buying}
+                    disabled={loading}
+                    icon={<Icon name="purchase" />}
+                    onClick={buying ? undefined : p.onBuy}
+                    data-testid="credits-buy"
+                  >
+                    {chosen && (payCard ? (
+                      <>
+                        <span className={s.labelFull}>{t(`${C}.buyPackCard`, { credits: n(chosen.credits), price: formatMoney(chosen.priceCents), card: cardName(payCard) })}</span>
+                        <span className={s.labelShort}>{t(`${C}.buyCardShort`, { price: formatMoney(chosen.priceCents), card: cardName(payCard) })}</span>
+                      </>
+                    ) : t(`${C}.buyPack`, { credits: n(chosen.credits), price: formatMoney(chosen.priceCents) }))}
+                  </Button>
+                </span>
               </CardFooter>
             </Card>
 
@@ -244,7 +284,7 @@ function SlotsLine({ slots }: { slots: { limit: number; offer: SlotsOffer } }) {
   );
 }
 
-function Notice({ notice, n, onBack, backTo }: { notice: CreditsNotice; n: (v: number) => string; onBack?: () => void; backTo: "new" | "projects" }) {
+function Notice({ notice, n, onBack, backTo, onPayOther }: { notice: CreditsNotice; n: (v: number) => string; onBack?: () => void; backTo: "new" | "projects"; onPayOther?: () => void }) {
   const { t } = useTranslation();
   switch (notice.kind) {
     case "success":
@@ -266,6 +306,18 @@ function Notice({ notice, n, onBack, backTo }: { notice: CreditsNotice; n: (v: n
       return (
         <div data-testid="credits-notice" data-kind="declined">
           <Alert tone="warning" title={t(`${C}.notice.declinedTitle`)}>{t(`${C}.notice.declinedText`)}</Alert>
+        </div>
+      );
+    case "card-declined":
+      return (
+        <div className={s.declinedNotice} data-testid="credits-notice" data-kind="card-declined">
+          <Alert
+            tone="warning"
+            title={t(`${C}.notice.cardDeclinedTitle`, { card: notice.card })}
+            action={onPayOther && <Button className={s.declinedAction} variant="secondary" size="sm" onClick={onPayOther} data-testid="credits-pay-other">{t(`${C}.notice.payOther`)}</Button>}
+          >
+            {t(`${C}.notice.cardDeclinedText`)}
+          </Alert>
         </div>
       );
     case "buy-error":
@@ -318,7 +370,7 @@ function Row({ item, time, n }: { item: HistoryItem; time: string; n: (v: number
       break;
     case "purchase":
       title = t(`${C}.purchaseRow`, { count: item.credits, n: n(item.credits) });
-      hint = `${formatMoney(item.priceCents)} · ${t(`${C}.purchaseHint`)}`;
+      hint = `${formatMoney(item.priceCents)} · ${item.card ?? t(`${C}.purchaseHint`)}`;
       break;
     case "adjustment":
       title = t(`${C}.adjustment`);

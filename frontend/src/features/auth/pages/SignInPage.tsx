@@ -2,7 +2,7 @@ import { useEffect, useRef, useState } from "react";
 import { useLocation, useNavigate, useSearchParams } from "react-router";
 import { useQueryClient } from "@tanstack/react-query";
 import { SignInView, type SignInViewProps } from "@/features/auth/views/SignInView";
-import { qk, useServices, useSignIn } from "@/services";
+import { clearAccountDeletedNotice, hasAccountDeletedNotice, qk, useServices, useSignIn } from "@/services";
 import { useAlive } from "@/features/auth/use-alive";
 import { authUrl, isEmail, routeForStage, safeNext } from "@/services/rules/auth";
 
@@ -32,7 +32,12 @@ export function SignInPage() {
   const [lockedSeconds, setLockedSeconds] = useState(0);
   const [kept, setKept] = useState<{ email: string; password: string } | undefined>();
   const [round, setRound] = useState(0);
-  const notice = (location.state as { notice?: SignInViewProps["notice"] } | null)?.notice;
+  const [accountDeleted] = useState(hasAccountDeletedNotice);
+  const notice = accountDeleted ? "account-deleted" : (location.state as { notice?: SignInViewProps["notice"] } | null)?.notice;
+
+  useEffect(() => {
+    if (accountDeleted) clearAccountDeletedNotice();
+  }, [accountDeleted]);
 
   useEffect(() => {
     if (state !== "locked") return;

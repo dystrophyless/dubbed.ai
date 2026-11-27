@@ -5,18 +5,21 @@ import { projectId } from "./contracts";
 import { createMockServices } from "./mock";
 
 describe("service change feed query invalidation", () => {
-  it("invalidates only the session on session events", () => {
+  it("invalidates identity and photo on same-account session events while keeping money cached", () => {
     const client = new QueryClient();
     client.setQueryData(qk.session, null);
     client.setQueryData(qk.account, "cached");
+    client.setQueryData(qk.profilePhoto("a"), new Blob());
     invalidateFor(client, { kind: "session" });
     expect(client.getQueryState(qk.session)?.isInvalidated).toBe(true);
     expect(client.getQueryState(qk.account)?.isInvalidated).toBe(false);
+    expect(client.getQueryState(qk.profilePhoto("a"))?.isInvalidated).toBe(true);
     client.clear();
   });
 
   it("reloads only when an opened account changes", () => {
-    const session = { accountId: "a", email: "a@example.com", stage: "active" as const, hasPassword: true, googleName: null };
+    const session = { accountId: "a", email: "a@example.com", stage: "active" as const, hasPassword: true, googleName: null,
+      displayName: null, hasPhoto: false, createdAt: 10 };
     expect(accountChangeTarget(null, session, "/credits")).toBeNull();
     expect(accountChangeTarget("a", session, "/credits")).toBeNull();
     expect(accountChangeTarget("b", session, "/credits")).toBe("/projects");

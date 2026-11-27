@@ -350,7 +350,7 @@ test.describe("US1 — studio states", () => {
     const blocked = page.locator('button[aria-describedby="studio-mic-reason"]');
     await expect(blocked).toBeDisabled();
     await expect(blocked).toHaveAccessibleDescription(/microphone/i);
-    await expect(page.getByTestId("mic-blocked").getByRole("link", { name: /settings/i })).toHaveAttribute("href", "/settings");
+    await expect(page.getByTestId("mic-blocked").getByRole("link", { name: /settings/i })).toHaveAttribute("href", "/settings/microphone");
     await expect(next(page)).toHaveCount(0);
     await page.keyboard.press("r");
     await expect(page.getByTestId("studio-actions")).toHaveAttribute("data-state", "idle");

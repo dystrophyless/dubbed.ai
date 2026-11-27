@@ -10,7 +10,7 @@ import { LanguageSwitch } from "./LanguageSwitch";
 import s from "./shells.module.css";
 
 export type NavItem = { to: string; label: string; icon: IconName };
-export type ShellUser = { name: string; email: string };
+export type ShellUser = { name: string; email: string; photo?: string };
 /** Where the shell's own links go (real routes in the app; template routes in the styleguide). */
 export type ShellLinks = { home: string; credits: string; settings: string };
 const APP_LINKS: ShellLinks = { home: "/projects", credits: "/credits", settings: "/settings" };
@@ -37,7 +37,7 @@ function Account({ user, links, onSignOut }: { user: ShellUser; links: ShellLink
   return (
     <>
       <button ref={anchor} type="button" className={s.avatarButton} aria-haspopup="dialog" aria-expanded={open} onClick={() => setOpen((v) => !v)}>
-        <Avatar name={user.name} size={32} decorative />
+        <Avatar name={user.name} src={user.photo} size={32} decorative />
         <span className="sr-only">{t("shell.account")}</span>
       </button>
       {open &&
@@ -46,7 +46,7 @@ function Account({ user, links, onSignOut }: { user: ShellUser; links: ShellLink
             <ProfileMenu
               name={user.name}
               email={user.name === user.email ? "" : user.email}
-              avatar={<Avatar name={user.name} size={32} />}
+              avatar={<Avatar name={user.name} src={user.photo} size={32} />}
               items={[
                 { id: "settings", label: t("shell.settings"), icon: <Icon name="settings" />, onSelect: () => { close(); navigate(links.settings); } },
                 { id: "credits", label: t("shell.credits"), icon: <Icon name="credits" />, onSelect: () => { close(); navigate(links.credits); } },
@@ -129,8 +129,8 @@ export function AppShell({
             <div className={s.sheetFoot}>
               <LanguageSwitch />
               <span className={s.sheetUser}>
-                <Avatar name={user.name} size={32} decorative />
-                <span>{user.email}</span>
+                <Avatar name={user.name} src={user.photo} size={32} decorative />
+                <span>{user.name}</span>
               </span>
             </div>
           </nav>
