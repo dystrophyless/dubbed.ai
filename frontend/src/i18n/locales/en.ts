@@ -393,6 +393,7 @@ export const en = {
         limitTitle: "{{count}} of {{count}} cards saved",
         limitText: "Remove a card to add another.",
         emptyTitle: "No saved cards",
+        noValid: "No valid card — add a new one.",
         emptyText: "Save a card to buy credits in one click. You add it on the payment provider’s secure page.",
         removeTitle: "Remove {{card}}?",
         removeText: "You can add it again at any time.",

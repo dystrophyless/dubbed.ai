@@ -1,8 +1,8 @@
-import { useState } from "react";
+import { useEffect, useState } from "react";
 import { useTranslation } from "react-i18next";
 import { Navigate, useLocation, useParams } from "react-router";
 import { useCards, useProfilePhoto, useSession, type Session } from "@/services";
-import { loadMicrophone } from "@/services/media/mic-preference";
+import { loadMicrophone, subscribeMicrophone } from "@/services/media/mic-preference";
 import { SettingsMicrophone } from "./SettingsMicrophone";
 import { SettingsAccount } from "./SettingsAccount";
 import { SettingsPayment } from "./SettingsPayment";
@@ -44,14 +44,19 @@ function AccountSettings({ account, section }: { account: Session; section: Sect
   const photo = useProfilePhoto(account);
   const defaultCard = cards.data?.find((c) => c.isDefault);
   const [microphone, setMicrophone] = useState(() => loadMicrophone(account.accountId));
+  useEffect(() => subscribeMicrophone(account.accountId, setMicrophone), [account.accountId]);
   const name = account.displayName ?? account.email;
+  // "No valid card" is not "no cards": a list of only expired cards has no default
+  const paymentHint = !cards.data ? "" : defaultCard
+    ? t("tpl.settings.pay.card", { brand: defaultCard.brand === "visa" ? "Visa" : "Mastercard", last4: defaultCard.last4 })
+    : t(cards.data.length > 0 ? "tpl.settings.pay.noValid" : "tpl.settings.pay.emptyTitle");
   return (
     <SettingsLayout
       base={BASE} section={section} state="ready" identity={{ name, photo: photo.url ?? undefined }}
       hints={{
         profile: name,
         account: account.email,
-        payment: defaultCard ? t("tpl.settings.pay.card", { brand: defaultCard.brand === "visa" ? "Visa" : "Mastercard", last4: defaultCard.last4 }) : t("tpl.settings.pay.emptyTitle"),
+        payment: paymentHint,
         microphone: microphone?.label || t("features.settings.mic.defaultName"),
       }}
       onRetry={() => undefined}

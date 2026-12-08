@@ -62,3 +62,20 @@ The mock already handles many of these (0.1.1–0.1.9); they are listed so the s
   sending the user to the provider; detach a card at the provider when it is removed or the account is deleted
   (FR-018…FR-022; `specs/005-settings-mock/research.md` R10–R11).
 - Profile photos: validate type and size server-side, re-encode, strip metadata (FR-024, R12).
+- Session check and purchase commit share one transaction / lock on the server, so a sign-out or session revocation
+  can't land between them (code review of 005, 2026-12-08; mock: `services/mock/db.ts`, `services/mock/credits.ts`).
+- Account deletion: after the logical delete commits, physical cleanup of stored data runs from a durable queue with
+  retries, so an interrupted cleanup never leaves orphaned data (code review of 005, 2026-12-08; mock: `services/mock/auth.ts`).
+- Saved-card purchases: besides the idempotency key per attempt, refuse a second saved-card charge for the same account
+  while one is in progress, so a user who leaves Credits mid-payment and clicks Buy again on return is not charged twice
+  (re-review of 005 fixes, 2026-12-08; the client guard in `features/credits/purchase-guard.ts` is only a safety net).
+- Card setup: the setup state lives at the provider / server; a setup abandoned mid-Save (Back before the response)
+  expires there and can't be completed later from a stale page (re-review of 005 fixes, 2026-12-08).
+- Mock only, dropped with the mock: `?demo=fail:cardwrite` does not fail Cancel; test F's `holdStore('purchases')`
+  barrier also holds the new page's sweep (re-review of 005 fixes, 2026-12-08).
+
+## Accepted client limits (005, owner 2026-12-08)
+
+- After a card action returns `expired` / `not-found`, the card's actions are enabled again for the moment until the
+  list refresh lands.
+- A microphone choice saved in another tab exactly while Settings opens can be missed until the next change or reload.

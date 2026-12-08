@@ -198,3 +198,31 @@ test("releases acquired input at the deadline even if device enumeration stalls"
   await page.evaluate(() => (window as MicWindow).testMic!.release?.());
   await expect(page.getByTestId("settings-microphone")).toHaveAttribute("data-phase", "idle");
 });
+
+test("a microphone chosen in another tab reaches this tab and moves a running test", async ({ page, context }) => {
+  await installMicrophone(page);
+  await resetDemo(page, "", "/settings/microphone");
+  await page.getByTestId("mic-test").click();
+  await expect(page.getByTestId("mic-heard")).toBeVisible();
+  await expect(page.getByTestId("mic-device")).toHaveText("System microphone");
+  expect(await requestCount(page)).toBe(1);
+
+  const other = await context.newPage();
+  await installMicrophone(other);
+  await other.goto("/settings/microphone");
+  await other.getByTestId("mic-test").click();
+  await expect(other.getByTestId("mic-heard")).toBeVisible();
+  await other.locator('button[aria-haspopup="listbox"]').click();
+  await other.getByRole("option", { name: "USB headset" }).click();
+  await expect(other.getByText("Microphone saved", { exact: true })).toBeVisible();
+
+  // this tab now shows the new device and its running check was reopened on it
+  await expect(page.getByTestId("mic-device")).toHaveText("USB headset");
+  await expect.poll(() => requestCount(page)).toBe(2);
+  expect(await page.evaluate(() => (window as MicWindow).testMic!.requests.at(-1))).toBe("headset");
+  await expect(page.getByTestId("mic-heard")).toBeVisible();
+  await expectNoA11yViolations(page);
+  await page.getByTestId("mic-stop").click();
+  expect(await allStreamsStopped(page)).toBe(true);
+  await other.close();
+});

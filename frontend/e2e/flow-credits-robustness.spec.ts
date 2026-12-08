@@ -1,4 +1,5 @@
 import { expect, test, type Page } from "@playwright/test";
+import { holdStore } from "./support/persistence";
 import { expectNoA11yViolations } from "./support/a11y";
 import { resetDemo, seedProjects } from "./support/flow";
 
@@ -141,11 +142,16 @@ test.describe("credits robustness", () => {
   });
 
   test("F — leaving /credits?from=slots to plain /credits while Buy is in flight: the old purchase is cancelled, the new URL is not stuck", async ({ page }) => {
-    await resetDemo(page, "startdelay:1500", "/credits?from=slots");
-    await page.getByRole("button", { name: "Buy 1,000 credits · $9" }).click();
-    await page.getByRole("button", { name: "Account" }).click();
-    await page.getByRole("menuitem", { name: "Credits" }).click();
-    await expect(page).toHaveURL(/\/credits$/);
+    await resetDemo(page, "", "/credits?from=slots");
+    await expect(page.getByRole("button", { name: "Buy 1,000 credits · $9" })).toBeEnabled();
+    // a real held writer keeps the purchase from being created until the page has moved on (no timer to race)
+    const release = await holdStore(page, "purchases");
+    try {
+      await page.getByRole("button", { name: "Buy 1,000 credits · $9" }).click();
+      await page.getByRole("button", { name: "Account" }).click();
+      await page.getByRole("menuitem", { name: "Credits" }).click();
+      await expect(page).toHaveURL(/\/credits$/);
+    } finally { await release(); }
 
     await expect.poll(() => purchaseStates(page), { timeout: 10_000 }).toEqual(["cancelled"]);
     await expect(page).toHaveURL(/\/credits$/);

@@ -25,6 +25,15 @@ export function loadMicrophone(accountId: string): MicChoice | null {
   }
 }
 
+/** Calls `onChange` with the stored choice when ANOTHER tab saves or clears this account's microphone. Returns the unsubscribe. */
+export function subscribeMicrophone(accountId: string, onChange: (choice: MicChoice | null) => void): () => void {
+  const listener = (event: StorageEvent) => {
+    if (event.key === null || event.key === key(accountId)) onChange(loadMicrophone(accountId));
+  };
+  window.addEventListener("storage", listener);
+  return () => window.removeEventListener("storage", listener);
+}
+
 export function forgetMicrophone(accountId: string): void {
   try {
     localStorage.removeItem(key(accountId));

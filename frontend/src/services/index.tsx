@@ -100,6 +100,7 @@ export function parseDemo(key: string | undefined, arg: string | undefined): Par
   if (key === "code" && arg === "expire") return { codeExpire: true };
   if (key === "fail" && arg === "auth") return { failAuth: true };
   if (key === "fail" && arg === "cards") return { failCards: true };
+  if (key === "fail" && arg === "cardwrite") return { failCardWrite: true }; // the next card change (not the list read) fails
   if (key === "google" && arg === "fail") return { googleFail: true };
   if (key === "balance") return { balance: wholeNumber(arg) };
   if (key === "payment" && (arg === "success" || arg === "declined")) return { payment: arg };

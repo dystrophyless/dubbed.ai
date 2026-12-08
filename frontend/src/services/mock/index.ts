@@ -364,6 +364,7 @@ function revokeUrls(projectId: string) {
 export function createMockServices(): Services {
   const authFlags = { failAuth: false, googleFail: false };
   let failCards = false;
+  let failCardWrite = false;
   const services: Services = {
     adapter: "mock",
     auth: createMockAuth(authFlags),
@@ -371,7 +372,11 @@ export function createMockServices(): Services {
 
     credits,
     cards: createMockCards({
-      consumeFailure: () => { const failed = failCards; failCards = false; return failed; },
+      consumeFailure: (kind) => {
+        const failed = failCards || (kind !== "read" && failCardWrite);
+        if (kind === "read") failCards = false; else { failCards = false; failCardWrite = false; }
+        return failed;
+      },
       write: (stores, work, scope) => db.write(stores, work, undefined, scope),
     }),
 
@@ -875,6 +880,7 @@ export function createMockServices(): Services {
         authFlags.failAuth = false;
         authFlags.googleFail = false;
         failCards = false;
+        failCardWrite = false;
         db.emit({ kind: "reset" });
       },
       async set(p) {
@@ -890,8 +896,9 @@ export function createMockServices(): Services {
         if (p.failAuth) authFlags.failAuth = true;
         if (p.googleFail) authFlags.googleFail = true;
         if (p.failCards) failCards = true;
+        if (p.failCardWrite) failCardWrite = true;
         const { balance, slotLimit, fillSlots, signin: _signin, signout: _signout, codeExpire: _expire,
-          failAuth: _failAuth, googleFail: _googleFail, failCards: _failCards, ...rest } = p;
+          failAuth: _failAuth, googleFail: _googleFail, failCards: _failCards, failCardWrite: _failCardWrite, ...rest } = p;
         if (Object.keys(rest).length === 0 && balance === undefined && slotLimit === undefined && !fillSlots) return;
         const signedIn = await authDb.currentAccount();
         if (!signedIn || signedIn.stage !== "active") return;

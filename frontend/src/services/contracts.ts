@@ -352,7 +352,7 @@ export interface Services {
   demo?: {
     reset(): Promise<void>;
     /** slotLimit must satisfy isSlotLimit. */
-    set(p: Partial<DemoSettings> & { balance?: number; slotLimit?: number; fillSlots?: boolean; signin?: boolean; signout?: boolean; codeExpire?: boolean; failAuth?: boolean; googleFail?: boolean; failCards?: boolean }): Promise<void>;
+    set(p: Partial<DemoSettings> & { balance?: number; slotLimit?: number; fillSlots?: boolean; signin?: boolean; signout?: boolean; codeExpire?: boolean; failAuth?: boolean; googleFail?: boolean; failCards?: boolean; failCardWrite?: boolean }): Promise<void>;
     lastCode(email: string, purpose: CodePurpose): Promise<string | null>;
   };
 }

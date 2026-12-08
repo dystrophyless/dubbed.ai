@@ -205,6 +205,86 @@ test("saves a card on successful checkout, buys with it in Dubbed, and can still
   await expect(history(page)).toHaveCount(4);
 });
 
+async function purchaseStates(page: Page): Promise<string[]> {
+  return page.evaluate(async () => {
+    const db = await new Promise<IDBDatabase>((resolve, reject) => {
+      const request = indexedDB.open("dubbed-mock");
+      request.onsuccess = () => resolve(request.result);
+      request.onerror = () => reject(request.error);
+    });
+    try {
+      return await new Promise<string[]>((resolve, reject) => {
+        const request = db.transaction("purchases").objectStore("purchases").getAll();
+        request.onsuccess = () => resolve(request.result.map((purchase: { state: string }) => purchase.state));
+        request.onerror = () => reject(request.error);
+      });
+    } finally {
+      db.close();
+    }
+  });
+}
+
+for (const outcome of ["completed", "declined"] as const) {
+  test(`ignores a quick second Buy on the newly mounted ${outcome} result with no payment delay`, async ({ page }) => {
+    await resetDemo(page, "", "/settings/payment");
+    if (outcome === "declined") await addCard(page, "0002");
+    await addCard(page, "4242");
+    await page.goto("/credits");
+    await expect(buy(page)).toHaveAccessibleName(outcome === "completed" ? /4242$/ : /0002$/);
+    await expect(balance(page)).toContainText("120");
+    const initialBalance = await balance(page).innerText();
+    await expect(history(page)).toHaveCount(1);
+
+    // Deliver the second click to the new, actionable button, not to the old pending one.
+    const resultSearch = await buy(page).evaluate((first: HTMLButtonElement) => new Promise<string>((resolve) => {
+      const observer = new MutationObserver(() => {
+        const next = document.querySelector<HTMLButtonElement>('[data-testid="credits-buy"]');
+        if (!new URLSearchParams(location.search).has("purchase") || !next || next === first || next.disabled) return;
+        observer.disconnect();
+        const search = location.search;
+        next.click();
+        resolve(search);
+      });
+      observer.observe(document.body, { subtree: true, childList: true, attributes: true });
+      first.click();
+    }));
+    // Let any erroneously started asynchronous second purchase settle before checking the counts.
+    await page.waitForTimeout(500);
+    await expect(page).toHaveURL(`/credits${resultSearch}`);
+    expect(await purchaseStates(page)).toEqual([outcome]);
+    if (outcome === "completed") {
+      await expect(page.getByTestId("credits-notice")).toHaveAttribute("data-kind", "success");
+      await expect(balance(page)).toContainText("1,120");
+      await expect(history(page)).toHaveCount(2); // welcome + exactly one purchase
+      await expect(history(page).first()).toContainText("$9 · Visa •••• 4242");
+    } else {
+      await expect(page.getByTestId("credits-notice")).toHaveAttribute("data-kind", "card-declined");
+      await expect(balance(page)).toHaveText(initialBalance, { useInnerText: true });
+      await expect(history(page)).toHaveCount(1);
+      await expect(buy(page)).toHaveAccessibleName(/4242$/);
+      await buy(page).click(); // a deliberate retry with the offered next card still works
+      await expect(page.getByTestId("credits-notice")).toHaveAttribute("data-kind", "success");
+      expect((await purchaseStates(page)).sort()).toEqual(["completed", "declined"]);
+      await expect(balance(page)).toContainText("1,120");
+      await expect(history(page)).toHaveCount(2);
+    }
+  });
+}
+
+test("repeated Buy without a saved card opens just one provider checkout", async ({ page }) => {
+  await resetDemo(page, "", "/credits");
+  await expect(buy(page)).toHaveAccessibleName("Buy 1,000 credits · $9");
+  await buy(page).evaluate((button: HTMLButtonElement) => { button.click(); button.click(); });
+  await expect(page).toHaveURL(/\/checkout\/[^/?]+$/);
+  await expect(page.getByTestId("checkout-page")).toHaveAttribute("data-state", "default");
+  expect(await purchaseStates(page)).toEqual(["awaiting"]);
+  await page.getByTestId("checkout-pay").click();
+  await expect(page.getByTestId("credits-notice")).toHaveAttribute("data-kind", "success");
+  expect(await purchaseStates(page)).toEqual(["completed"]);
+  await expect(balance(page)).toContainText("1,120");
+  await expect(history(page)).toHaveCount(2);
+});
+
 test("guards repeated Buy, offers the desktop declined action and refreshes cards from another tab", async ({ page, context }) => {
   await resetDemo(page, "paydelay:600", "/settings/payment");
   await addCard(page, "4242");
@@ -328,5 +408,175 @@ for (const phone of [
     await expect(page.getByRole("menuitem", { name: "Visa •••• 4242", exact: true })).toBeVisible();
     await expect(page.getByRole("menuitem", { name: phone.other })).toBeVisible();
     await expectNoA11yViolations(page);
+  });
+}
+
+/* ---------- code-review fixes (005): checkout without cards, dialog errors, provider Back, expired-only list ---------- */
+
+const LANG_COPY = {
+  en: { retry: "Try again", failed: "Couldn’t update your cards", cancelled: "no card was added", noValid: "No valid card — add a new one.", empty: "No saved cards", count: "1 of 5 cards saved", pay: /^Pay \$9/, saved: "Card saved for next time" },
+  ru: { retry: "Повторить", failed: "Не удалось обновить карты", cancelled: "карта не добавлена", noValid: "Нет действующей карты — добавьте новую", empty: "Нет сохранённых карт", count: "Сохранено 1 из 5 карт", pay: /^Оплатить/, saved: "Карта сохранена" },
+} as const;
+
+test("checkout shows Pay and the receipt even when the cards list fails to load", async ({ page }) => {
+  test.setTimeout(60_000);
+  await resetDemo(page, "", "/credits");
+  const first = await openCheckout(page);
+  // the one-shot cards fault hits the list the reloaded checkout page reads
+  await page.goto(`${first}?demo=fail:cards`);
+  const view = page.getByTestId("checkout-page");
+  await expect(view).toHaveAttribute("data-state", "default");
+  await expect(page.getByTestId("checkout-pack")).toContainText("1,000 credits");
+  await expect(page.getByTestId("checkout-save-card")).toBeVisible();
+  await expectNoA11yViolations(page);
+  await page.getByTestId("checkout-pay").click(); // pay without saving stays possible
+  await expect(page).toHaveURL(/\/credits\?purchase=/);
+  await expect(page.getByTestId("credits-notice")).toHaveAttribute("data-kind", "success");
+
+  await page.goto("/credits");
+  const second = await openCheckout(page);
+  await page.getByRole("checkbox", { name: "Save this card for next time" }).check();
+  await page.getByTestId("checkout-pay").click();
+  await expect(view).toHaveAttribute("data-state", "completed");
+  await expect(page.getByTestId("checkout-card-saved")).toContainText("Card saved for next time");
+  await page.goto(`${second}?demo=fail:cards`); // the receipt after a reload does not depend on the list either
+  await expect(view).toHaveAttribute("data-state", "completed");
+  await expect(page.getByTestId("checkout-card-saved")).toContainText("Card saved for next time");
+  await expectNoA11yViolations(page);
+});
+
+for (const lang of ["en", "ru"] as const) {
+  test(`a failed Remove or Make default shows its error with Try again inside the dialog (${lang})`, async ({ page }) => {
+    test.setTimeout(75_000);
+    const c = LANG_COPY[lang];
+    await resetDemo(page, "", "/settings/payment", lang);
+    await addCard(page, "4242");
+    await addCard(page, "4444");
+    await page.goto("/settings/payment?demo=fail:cardwrite"); // only a card change fails; the list still loads
+    // Remove: the error and Try again sit in the confirmation dialog, not under it
+    await page.getByTestId("card-menu-4242").click();
+    await page.getByRole("menuitem").last().click();
+    const dialog = page.getByTestId("card-remove-dialog");
+    await dialog.getByTestId("card-remove-confirm").click();
+    const error = dialog.getByTestId("card-operation-failed");
+    await expect(error).toContainText(c.failed);
+    await expect(page.getByTestId("card-operation-failed")).toHaveCount(1);
+    await expectNoA11yViolations(page);
+    await error.getByRole("button", { name: c.retry }).click();
+    await expect(dialog).toBeHidden();
+    await expect(page.getByTestId("card-menu-4242")).toHaveCount(0);
+    await expect(page.getByTestId("card-default")).toContainText("4444");
+  });
+}
+
+test("Make default fails inside the phone sheet; an expired card loses Make default; a card removed in another tab closes its dialog", async ({ page, context }) => {
+  test.setTimeout(90_000);
+  await page.setViewportSize({ width: 390, height: 844 });
+  await resetDemo(page, "", "/settings/payment");
+  await addCard(page, "4242");
+  await addCard(page, "4444");
+  await page.goto("/settings/payment?demo=fail:cardwrite");
+  await page.getByTestId("card-row-4444").click();
+  const sheet = page.getByTestId("card-sheet");
+  await sheet.getByTestId("card-sheet-default").click();
+  await expect(sheet.getByTestId("card-operation-failed")).toContainText("Couldn’t update your cards");
+  await expect(page.getByTestId("card-operation-failed")).toHaveCount(1);
+  await expectNoA11yViolations(page);
+  await sheet.getByTestId("card-operation-failed").getByRole("button", { name: "Try again" }).click();
+  await expect(page.getByTestId("card-default")).toHaveText("Mastercard •••• 4444");
+  await expect(sheet).toBeHidden();
+
+  // the demo card 4242 expires 08/28: the service refuses and the refreshed list drops Make default
+  await page.getByTestId("card-row-4242").click();
+  await page.clock.setFixedTime(new Date("2028-09-15T12:00:00Z"));
+  await expect(sheet.getByTestId("card-sheet-default")).toBeVisible();
+  await sheet.getByTestId("card-sheet-default").click();
+  await expect(sheet.getByTestId("card-sheet-default")).toHaveCount(0);
+  await expect(sheet).toContainText("Was valid until 08/28");
+  await expect(page.getByTestId("card-operation-failed")).toHaveCount(0);
+  await page.keyboard.press("Escape");
+
+  // another tab removes a card while its confirmation is open here
+  await page.clock.setFixedTime(new Date());
+  const other = await context.newPage();
+  await other.goto("/settings/payment");
+  await page.getByTestId("card-row-4242").click();
+  await sheet.getByRole("button", { name: "Remove card" }).click();
+  await expect(page.getByTestId("card-remove-dialog")).toBeVisible();
+  await other.getByTestId("card-menu-4242").click();
+  await other.getByRole("menuitem", { name: "Remove" }).click();
+  await other.getByTestId("card-remove-confirm").click();
+  await expect(page.getByTestId("card-remove-dialog")).toBeHidden();
+  await expect(page.getByTestId("card-row-4242")).toHaveCount(0);
+  await expect(page.getByTestId("card-operation-failed")).toHaveCount(0);
+  await other.close();
+});
+
+for (const lang of ["en", "ru"] as const) {
+  test(`browser Back from the add-card provider page shows the cancelled result, and Forward never shows a form (${lang})`, async ({ page }) => {
+    const c = LANG_COPY[lang];
+    await resetDemo(page, "", "/settings/payment", lang);
+    await openCardSetup(page);
+    const setupPath = new URL(page.url()).pathname;
+    const setupId = setupPath.split("/").at(-1)!;
+    await page.goBack();
+    await expect(page).toHaveURL(`/settings/payment?setup=${setupId}`);
+    await expect(page.getByTestId("card-cancelled")).toContainText(c.cancelled);
+    await expect(page.getByTestId("card-default")).toHaveCount(0);
+    await expectNoA11yViolations(page);
+    await page.goForward();
+    await expect(page).toHaveURL(`/settings/payment?setup=${setupId}`); // the cancelled setup returns its result, no form
+    await expect(page.getByTestId("card-cancelled")).toContainText(c.cancelled);
+    await expect(page.getByTestId("card-setup-save")).toHaveCount(0);
+    // a fresh Add still works after that
+    await openCardSetup(page);
+    await saveCard(page);
+    await expect(page.getByTestId("card-default")).toHaveText("Visa •••• 4242");
+  });
+}
+
+for (const lang of ["en", "ru"] as const) {
+  for (const how of ["save", "cancel"] as const) {
+    test(`one Back after an explicit ${how} on the provider page leaves Payment for the page before it (${lang})`, async ({ page }) => {
+      const c = LANG_COPY[lang];
+      await resetDemo(page, "", "/projects", lang);
+      await expect(page.getByRole("heading", { level: 1 })).toBeVisible();
+      await page.goto("/settings/payment");
+      await openCardSetup(page);
+      if (how === "save") {
+        await page.getByTestId("card-setup-save").click();
+        await expect(page).toHaveURL(/\/settings\/payment\?setup=/);
+        await expect(page.getByTestId("card-default")).toHaveText("Visa •••• 4242");
+      } else {
+        await page.getByTestId("card-setup-back").click();
+        await expect(page).toHaveURL(/\/settings\/payment\?setup=/);
+        await expect(page.getByTestId("card-cancelled")).toContainText(c.cancelled);
+      }
+      await page.goBack();
+      await expect(page).toHaveURL(/\/projects$/);
+    });
+  }
+}
+
+for (const phone of [{ lang: "en", width: 1440, height: 900 }, { lang: "ru", width: 390, height: 844 }] as const) {
+  test(`only expired cards: no valid card is not "no cards" (${phone.lang})`, async ({ page }) => {
+    const c = LANG_COPY[phone.lang];
+    await page.setViewportSize({ width: phone.width, height: phone.height });
+    await resetDemo(page, "", "/settings/payment", phone.lang);
+    await addCard(page, "0069");
+    const summary = page.getByTestId("payment-summary");
+    await expect(page.getByTestId("card-none-valid")).toHaveText(c.noValid);
+    await expect(summary).not.toContainText(c.empty);
+    await expect(page.getByTestId("card-count")).toContainText(c.count);
+    await expect(page.getByTestId("card-0069")).toBeVisible();
+    await expect(page.getByTestId("card-default")).toHaveCount(0);
+    await expect(page.getByTestId("card-add")).toBeEnabled();
+    await expectNoA11yViolations(page);
+    if (phone.width < 600) {
+      await page.goto("/settings");
+      await expect(page.getByTestId("section-row-payment")).toContainText(c.noValid);
+      await expect(page.getByTestId("section-row-payment")).not.toContainText(c.empty);
+      await expectNoA11yViolations(page);
+    }
   });
 }

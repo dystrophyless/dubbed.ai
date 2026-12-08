@@ -15,6 +15,9 @@ export type PaymentSectionProps = {
   /** "Add card" was pressed: opening the provider's page */
   adding: boolean;
   pending?: boolean;
+  /** the last Make default / Remove failed: the error sits inside the open dialog or sheet, else above the summary */
+  operationFailed?: boolean;
+  onRetryOperation?: () => void;
   /** returned from the provider's page without a card */
   notice: "cancelled" | "failed" | null;
   /** the phone sheet of a card (Make default · Remove) */
@@ -39,9 +42,17 @@ export function PaymentSection(p: PaymentSectionProps) {
   const main = p.cards.find((c) => c.id === p.defaultId) ?? null;
   const others = p.cards.filter((c) => c.id !== main?.id);
   const full = p.cards.length >= max;
+  const noValid = !main && p.cards.length > 0; // only expired cards: not the same as an empty list
   const name = (c: CardInfo) => t(`${K}.card`, { brand: c.brand, last4: c.last4 });
   const expiry = (c: CardInfo) => (c.expired ? t(`${K}.expiredOn`, { date: c.exp }) : t(`${K}.expires`, { date: c.exp }));
   const nextDefault = (w: CardInfo) => p.cards.filter((c) => c.id !== w.id && !c.expired).sort((a, b) => b.added - a.added)[0] ?? null;
+  const failure = p.operationFailed ? (
+    <div data-testid="card-operation-failed">
+      <Alert tone="danger" title={t(`${K}.updateFailed`)}
+        action={<Button variant="secondary" size="sm" icon={<Icon name="retry" size={14} />} disabled={p.pending} onClick={p.onRetryOperation}>{t("kit.retry")}</Button>} />
+    </div>
+  ) : null;
+  const dialogOpen = p.sheet !== null || p.removing !== null;
   const next = p.removing && p.removing.id === p.defaultId ? nextDefault(p.removing) : null;
   const menu = (c: CardInfo) => (
     <Menu
@@ -61,6 +72,7 @@ export function PaymentSection(p: PaymentSectionProps) {
 
   return (
     <div className={s.stack} data-testid="settings-payment">
+      {!dialogOpen && failure}
       {p.notice === "cancelled" && <div data-testid="card-cancelled"><Alert tone="info" title={t(`${K}.cancelled`)} /></div>}
       {p.notice === "failed" && (
         <div data-testid="card-failed">
@@ -92,8 +104,8 @@ export function PaymentSection(p: PaymentSectionProps) {
               </>
             ) : (
               <div className={s.summaryText}>
-                <p className={s.summaryValue}>{t(`${K}.emptyTitle`)}</p>
-                <p className={s.lede}>{t(`${K}.emptyText`)}</p>
+                <p className={s.summaryValue} data-testid={noValid ? "card-none-valid" : undefined}>{t(`${K}.${noValid ? "noValid" : "emptyTitle"}`)}</p>
+                {!noValid && <p className={s.lede}>{t(`${K}.emptyText`)}</p>}
               </div>
             )}
             <div className={s.payActions}>
@@ -135,6 +147,7 @@ export function PaymentSection(p: PaymentSectionProps) {
         {p.sheet && (
           <>
             <p className={s.lede}>{expiry(p.sheet)}</p>
+            {failure}
             <div className={s.sheetActions}>
               {!p.sheet.expired && (
                 <Button size="lg" disabled={p.pending} icon={<Icon name="check" />} onClick={() => p.onMakeDefault(p.sheet!)} data-testid="card-sheet-default">{t(`${K}.makeDefault`)}</Button>
@@ -160,6 +173,7 @@ export function PaymentSection(p: PaymentSectionProps) {
         }
       >
         <Stack gap={8}>
+          {p.removing && failure}
           <p className={s.lede}>{t(`${K}.removeText`)}</p>
           {next && <p className={s.lede}>{t(`${K}.removeDefault`, { card: name(next) })}</p>}
         </Stack>

@@ -4,6 +4,22 @@ All notable changes to Dubbed. The format follows [Keep a Changelog](https://kee
 project uses [Semantic Versioning](https://semver.org/) — 0.x while in development: a feature raises the minor version,
 fixes raise the patch.
 
+## [0.5.1] — 2026-12-08
+
+Fixes from the code review of feature 005 before its PR.
+
+### Fixed
+
+- A second quick click on Buy with a saved card no longer creates a second purchase after the first one has completed.
+- Checkout still offers Pay, and shows the receipt after a reload, when the saved-cards list can't be loaded.
+- Errors from removing a card or making it the default show inside the open dialog with Try again; a card removed in
+  another tab closes its dialog, and an expired card loses "Make default".
+- A microphone chosen in another tab shows in Settings, and a running test switches to it.
+- Browser Back and Forward around the add-card page show the real result, never a form for a finished setup, and one
+  Back after Save or Cancel leaves Payment.
+- With only expired cards, Payment methods says "No valid card — add a new one." instead of "No saved cards".
+- End-to-end tests for the studio and Credits no longer depend on machine speed.
+
 ## [0.5.0] — 2026-11-27
 
 Feature 005 — Settings on mock services (`specs/005-settings-mock/`).

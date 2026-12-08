@@ -98,12 +98,13 @@ type ScopedCardWrites = <T>(
 ) => Promise<T>;
 
 export function createMockCards({ consumeFailure, write }: {
-  consumeFailure: () => boolean;
+  /** "read" = the list: only a read fault hits it; every other call is a write and takes either */
+  consumeFailure: (kind?: "read") => boolean;
   write: ScopedCardWrites;
 }) {
   return {
     async list(scope?: AccountScope) {
-      if (consumeFailure()) throw new Error("Card storage unavailable.");
+      if (consumeFailure("read")) throw new Error("Card storage unavailable.");
       return read(CARD_STORES, async (stores) => {
         const { records, preferredId } = await readCards(stores);
         const now = Date.now();

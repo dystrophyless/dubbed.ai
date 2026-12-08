@@ -47,8 +47,10 @@ function CheckoutScreen({ accountId }: { accountId: string }) {
   }, [services, id, accountId]);
 
   const value = receipt ?? (purchase.data?.ok ? purchase.data.value : null);
-  const mapped: CheckoutViewState = receipt ? "completed" : purchase.isError || cards.isError ? "error"
-    : purchase.isPending || cards.isPending ? "loading"
+  // The purchase decides the page. The cards list only feeds the "Save this card" limit hint, so its failure or loading
+  // never hides Pay or the receipt (the service itself refuses to save a card over the limit).
+  const mapped: CheckoutViewState = receipt ? "completed" : purchase.isError ? "error"
+    : purchase.isPending ? "loading"
     : !value ? "not-found"
     : value.state === "awaiting" ? "default"
     : value.state === "completed" ? "completed"

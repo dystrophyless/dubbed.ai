@@ -1,4 +1,5 @@
-import { useEffect, useRef, useState } from "react";
+import { useEffect, useLayoutEffect, useRef, useState } from "react";
+import { createPurchaseGuard } from "./purchase-guard";
 import { useLocation, useNavigate, useSearchParams } from "react-router";
 import { CreditsView, type CreditsNotice, type CreditsViewState, type HistoryItem } from "@/features/credits/views/CreditsView";
 import { projectId, purchaseId, useAccount, useCards, useSession, useCreditsHistory, usePacks, useProject, useProjects, usePurchase, useServices, type HistoryRow, type ReturnTo } from "@/services";
@@ -40,17 +41,19 @@ function toItem(row: HistoryRow): HistoryItem {
   }
 }
 
-/*
- * The operation state (buying, buyFailed, chosen pack, the sweep) belongs to one route + query lifecycle: the screen is keyed
- * by it, so a new URL gets a fresh instance and a finishing request of the old one can never touch the new one's state.
- */
 export function CreditsPage() {
-  const location = useLocation();
   const session = useSession();
-  return session.data ? <CreditsScreen key={`${session.data.accountId}:${location.pathname}${location.search}`} accountId={session.data.accountId} /> : null;
+  return session.data ? <CreditsAccountPage key={session.data.accountId} accountId={session.data.accountId} /> : null;
 }
 
-function CreditsScreen({ accountId }: { accountId: string }) {
+function CreditsAccountPage({ accountId }: { accountId: string }) {
+  const location = useLocation();
+  // Only view state resets on a query change. The Buy guard also covers the incoming result screen.
+  const [guard] = useState(createPurchaseGuard);
+  return <CreditsScreen key={`${location.pathname}${location.search}`} accountId={accountId} guard={guard} />;
+}
+
+function CreditsScreen({ accountId, guard }: { accountId: string; guard: ReturnType<typeof createPurchaseGuard> }) {
   const services = useServices();
   const navigate = useNavigate();
   const [params] = useSearchParams();
@@ -72,10 +75,9 @@ function CreditsScreen({ accountId }: { accountId: string }) {
   const [chosen, setChosen] = useState<string | null>(null);
   const [buying, setBuying] = useState(false);
   const [buyFailed, setBuyFailed] = useState(false); // the last Buy failed: inline alert, the pack stays chosen, Buy is the retry
-  const buyingRef = useRef(false);
-  // Lifecycle token: bumped when the page is left or its route/query changes. Async steps compare it after every await.
+  // Invalidate old callbacks at the route commit, without resetting the account's Buy guard.
   const life = useRef(0);
-  useEffect(() => {
+  useLayoutEffect(() => {
     life.current += 1;
     return () => {
       life.current += 1;
@@ -137,8 +139,7 @@ function CreditsScreen({ accountId }: { accountId: string }) {
   const reservedCredits = account.data?.reserved ?? 0;
 
   const buy = async () => {
-    if (buyingRef.current || !packId) return; // repeated presses are ignored
-    buyingRef.current = true;
+    if (pending || failed || !packId || !guard.tryStart()) return;
     setBuying(true);
     setBuyFailed(false);
     const token = life.current;
@@ -180,10 +181,8 @@ function CreditsScreen({ accountId }: { accountId: string }) {
     } catch {
       if (live()) setBuyFailed(true); // the page returns to its normal state with the alert; Buy is the retry
     } finally {
-      if (!navigated) {
-        buyingRef.current = false;
-        if (live()) setBuying(false);
-      }
+      guard.finish(navigated);
+      if (!navigated && live()) setBuying(false);
     }
   };
 
@@ -200,7 +199,7 @@ function CreditsScreen({ accountId }: { accountId: string }) {
       onPackChange={setChosen}
       onBuy={() => void buy()}
       payment={cardList.length > 0 ? { cards: cardList.map((c) => ({ id: c.id, brand: c.brand === "visa" ? "Visa" : "Mastercard", last4: c.last4, expired: c.expired })),
-        cardId: selectedCard?.id ?? null, onCard: (id) => { if (!buyingRef.current) setCardChoice(id); } } : undefined}
+        cardId: selectedCard?.id ?? null, onCard: (id) => { if (!guard.isPending()) setCardChoice(id); } } : undefined}
       notice={notice}
       onBack={backTo ? () => navigate(backTo) : undefined}
       backTo={returnTo?.kind === "slots" && returnTo.from === "projects" ? "projects" : "new"}

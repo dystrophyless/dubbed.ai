@@ -33,6 +33,18 @@ export function SettingsMicrophone({ accountId, choice, onChoice }: {
   const current = useRef<Test | null>(null);
   useLayoutEffect(() => () => endTest(current), []);
 
+  // The saved device changed (here or in another tab): a running test moves to the new device.
+  const savedDevice = choice?.deviceId;
+  const testedDevice = useRef(savedDevice);
+  useEffect(() => {
+    if (testedDevice.current === savedDevice) return;
+    testedDevice.current = savedDevice;
+    if (current.current) {
+      stop();
+      start(savedDevice);
+    }
+  });
+
   const knowsInputs = inputs !== null;
   useEffect(() => {
     if (!knowsInputs) return;
@@ -104,10 +116,6 @@ export function SettingsMicrophone({ accountId, choice, onChoice }: {
     setPicking(false);
     onChoice(next);
     toast({ tone: "success", title: t("features.settings.mic.saved") });
-    if (current.current) {
-      stop();
-      start(id);
-    }
   }
 
   return (

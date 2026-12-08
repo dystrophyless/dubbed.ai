@@ -20,35 +20,37 @@ const recordButton = (page: Page) => page.locator('button[aria-keyshortcuts="R"]
 const originalButton = (page: Page) => page.locator('button[aria-keyshortcuts="Space"]');
 const next = (page: Page) => page.getByTestId("studio-next");
 
-/** Presses Record and waits until the take is saved (window ends by itself, or Stop early). */
+/**
+ * Presses Record and waits until the take is saved (the window ends by itself, or Stop early). The durable write is held,
+ * so the locked controls are checked in a stable "saving" state, never inside the short recording window; the
+ * recording-only visuals have their own test ("recording state") with a long window.
+ */
 async function recordTurn(page: Page, how: "window" | "stop" | "key") {
   const rec = recordButton(page);
-  if (how === "key") await page.keyboard.press("r");
-  else await rec.click();
-  // while recording / saving every other button stays in place, disabled
-  await expect(page.getByTestId("studio-actions")).toHaveAttribute("data-state", /recording|saving/);
-  await expect(originalButton(page)).toBeDisabled();
-  await expect(next(page)).toHaveCount(0);
-  await expect(page.getByTestId("stage-muted")).toBeVisible();
-  await expect(page.getByTestId("audio-track")).toHaveAttribute("data-mode", "recording");
-  await expect(page.getByTestId("record-hint")).not.toBeEmpty();
-  await expect(page.locator("video").first()).toHaveJSProperty("muted", true);
+  const actions = page.getByTestId("studio-actions");
   const turnUrl = page.url();
-  await page.keyboard.press("ArrowLeft");
-  await page.keyboard.press("ArrowRight");
-  await expect(page).toHaveURL(turnUrl);
-  if (await page.getByTestId("studio-prev").count()) await expect(page.getByTestId("studio-prev")).toBeDisabled();
-  if (how !== "window") {
-    const release = await holdStore(page, "takes");
-    try {
+  const release = await holdStore(page, "takes");
+  try {
+    if (how === "key") await page.keyboard.press("r");
+    else await rec.click();
+    if (how === "window") {
+      await expect(actions).toHaveAttribute("data-state", "saving", { timeout: 15_000 }); // the window ends by itself
+    } else {
+      await expect(actions).toHaveAttribute("data-state", "recording");
       if (how === "key") await page.keyboard.press("r");
       else await rec.click(); // Stop
-      await expect(page.getByTestId("studio-actions")).toHaveAttribute("data-state", "saving");
-      await expect(rec).toBeDisabled();
-      await expect(next(page)).toHaveCount(0); // not before the real durable write resolves
-    } finally { await release(); }
-  }
-  await expect(page.getByTestId("studio-actions")).toHaveAttribute("data-state", "saved", { timeout: 15_000 });
+      await expect(actions).toHaveAttribute("data-state", "saving");
+    }
+    // saving: every other button stays in place, disabled; no Next before the real durable write resolves
+    await expect(rec).toBeDisabled();
+    await expect(originalButton(page)).toBeDisabled();
+    await expect(next(page)).toHaveCount(0);
+    await page.keyboard.press("ArrowLeft");
+    await page.keyboard.press("ArrowRight");
+    await expect(page).toHaveURL(turnUrl);
+    if (await page.getByTestId("studio-prev").count()) await expect(page.getByTestId("studio-prev")).toBeDisabled();
+  } finally { await release(); }
+  await expect(actions).toHaveAttribute("data-state", "saved", { timeout: 15_000 });
 }
 
 async function dubTheScene(page: Page, lang: Lang) {
@@ -342,7 +344,7 @@ test.describe("US1 — studio states", () => {
       (window as Window & { restoreTestMic?: () => void }).restoreTestMic = () => { navigator.mediaDevices.getUserMedia = native; };
     });
     await blockMicrophone(page);
-    // recordTurn checks the recording-only UI one by one: a 1 s window can end before it gets there on a busy machine
+    // a long window: the blocked state is checked while no recording is running
     await openStudio(page, 4000);
     await recordButton(page).click();
     await expect(page.getByTestId("mic-blocked")).toBeVisible();
@@ -360,7 +362,35 @@ test.describe("US1 — studio states", () => {
     await page.getByTestId("mic-blocked").getByRole("button", { name: "Try again" }).click();
     await expect(page.getByTestId("mic-blocked")).toHaveCount(0);
     await expect(recordButton(page)).toBeEnabled();
-    await recordTurn(page, "window");
+    await recordButton(page).click();
+    await expect(page.getByTestId("studio-actions")).toHaveAttribute("data-state", "saved", { timeout: 15_000 });
+  });
+
+  test("recording state: muted stage, recording waveform, hint, locked controls", async ({ page }) => {
+    await openScreen(page, "studio", "en", { turns: 2, windowMs: 10_000 });
+    await expect(page.getByTestId("studio")).toBeVisible();
+    await recordButton(page).click(); // turn 1: record, stop early, move on, so turn 2 has a previous turn and Prev exists
+    await recordButton(page).click();
+    await expect(page.getByTestId("studio-actions")).toHaveAttribute("data-state", "saved", { timeout: 15_000 });
+    await next(page).click();
+    await expect(page).toHaveURL(/\/turns\/2$/);
+    await expect(recordButton(page)).toBeEnabled();
+    await recordButton(page).click();
+    await expect(page.getByTestId("studio-actions")).toHaveAttribute("data-state", "recording");
+    const prev = page.getByTestId("studio-prev");
+    await expect(prev).toBeDisabled();
+    await page.keyboard.press("ArrowLeft");
+    await expect(page).toHaveURL(/\/turns\/2$/);
+    await expect(page.getByTestId("studio-actions")).toHaveAttribute("data-state", "recording");
+    await expect(originalButton(page)).toBeDisabled();
+    await expect(next(page)).toHaveCount(0);
+    await expect(page.getByTestId("stage-muted")).toBeVisible();
+    await expect(page.getByTestId("audio-track")).toHaveAttribute("data-mode", "recording");
+    await expect(page.getByTestId("record-hint")).not.toBeEmpty();
+    await expect(page.locator("video").first()).toHaveJSProperty("muted", true);
+    await expectNoA11yViolations(page);
+    await recordButton(page).click(); // Stop early
+    await expect(page.getByTestId("studio-actions")).toHaveAttribute("data-state", "saved", { timeout: 15_000 });
   });
 
   test("unsaved-take dialog wraps Tab/Shift+Tab and restores its opener", async ({ page }) => {
