@@ -38,7 +38,7 @@ export function scenario(name: string, now: number): CreditsScenario {
     { id: "r2", kind: "run", at: now - DAY - 2 * HOUR, amount: -64, projectName: "Kitchen scene", runState: "charged", reserved: 0, charged: 64, returned: 0 },
     { id: "r3", kind: "run", at: now - DAY - 5 * HOUR, amount: -20, projectName: "Bus stop", runState: "partly_charged", reserved: 0, charged: 20, returned: 53 },
     { id: "r4", kind: "run", at: now - 2 * DAY, amount: 0, projectName: "Lighthouse call", runState: "returned", reserved: 0, charged: 0, returned: 58 },
-    { id: "h5", kind: "purchase", at: now - 3 * DAY, amount: 1000, credits: 1000, priceCents: 900 },
+    { id: "h5", kind: "purchase", at: now - 3 * DAY, amount: 1000, credits: 1000, priceCents: 900, card: "Visa •••• 4242" },
     { id: "r5", kind: "run", at: now - 3 * DAY - 3 * HOUR, amount: -30, projectName: "Silent film test", runState: "charged", reserved: 0, charged: 30, returned: 0 },
     { id: "r6", kind: "run", at: now - 4 * DAY, amount: 0, projectName: "A very long file name from a phone camera 2026-11-02 final cut v7 export", runState: "failed_returned", reserved: 0, charged: 0, returned: 81 },
     { id: "a1", kind: "adjustment", at: now - 4 * DAY - HOUR, amount: 50 },
@@ -50,12 +50,15 @@ export function scenario(name: string, now: number): CreditsScenario {
   switch (name) {
     case "empty-history":
       return { ...base, history: [], pages: 1, balance: 0, reserved: { credits: 0, projects: [] } };
+    case "card-declined":
+      return { ...base, notice: { kind: "card-declined", card: "Visa •••• 0002" } };
     case "declined":
       return { ...base, notice: { kind: "declined" } };
     case "buy-error":
       return { ...base, notice: { kind: "buy-error" } };
+    case "success-card":
     case "success": {
-      const bought: HistoryItem = { id: "h9", kind: "purchase", at: now - 4 * MIN, amount: 1000, credits: 1000, priceCents: 900 };
+      const bought: HistoryItem = { id: "h9", kind: "purchase", at: now - 4 * MIN, amount: 1000, credits: 1000, priceCents: 900, card: name === "success-card" ? "Visa •••• 4242" : undefined };
       return { ...base, balance: 1983, history: [bought, ...full], notice: { kind: "success", credits: 1000, balance: 1983, slotLimit: 15 } };
     }
     case "success-first": {
@@ -127,3 +130,12 @@ export function olderHistory(page: number, now: number): HistoryItem[] {
 }
 
 export const DEMO_CHECKOUT_PACK = { credits: 1000, priceCents: 900 };
+
+/** Saved cards the account can pay with on Credits (feature 005); default first. The third is expired and never offered. */
+export const DEMO_PAY_CARDS = [
+  { id: "c1", brand: "Visa", last4: "4242" },
+  { id: "c2", brand: "Mastercard", last4: "4444" },
+  { id: "c3", brand: "Visa", last4: "0069", expired: true },
+];
+/** The declined demo card (Visa 0002) — used by the card-declined state. */
+export const DEMO_DECLINED_CARD = { id: "c4", brand: "Visa", last4: "0002" };

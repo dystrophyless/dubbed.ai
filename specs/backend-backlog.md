@@ -47,3 +47,35 @@ The mock already handles many of these (0.1.1–0.1.9); they are listed so the s
 - `services/mock/auth.ts:164–175` — activation commits stage `active` before the data database is opened and seeded;
   if that open fails, `completeMicrophone` returns `storage` after the stage changed and without a session event. The
   server must activate and grant the welcome credits in one transaction.
+
+## Settings (005)
+
+- Delete an account in one server transaction: registry, sessions, codes, projects, takes, results, credits, history,
+  slots; stop running preparation with no further charge or refund; revoke every session; delete stored media after
+  commit (FR-011, FR-012; `specs/005-settings-mock/research.md` R3).
+- Keep a keyed (server-secret) hash of every email that received welcome credits, written in the deletion transaction,
+  and check it when an account is created, so the 120 credits are never granted twice to one email (FR-013, R4).
+- Password change: validate the active session and the new password server-side, and revoke the account's other sessions
+  in the transaction that updates the password (FR-007, FR-008, R2).
+- Saved cards: store only the payment provider's customer / payment-method references; add cards through the provider's
+  hosted setup flow; charge saved cards off-session with idempotency keys, handle 3-D Secure / "requires action" by
+  sending the user to the provider; detach a card at the provider when it is removed or the account is deleted
+  (FR-018…FR-022; `specs/005-settings-mock/research.md` R10–R11).
+- Profile photos: validate type and size server-side, re-encode, strip metadata (FR-024, R12).
+- Session check and purchase commit share one transaction / lock on the server, so a sign-out or session revocation
+  can't land between them (code review of 005, 2026-12-08; mock: `services/mock/db.ts`, `services/mock/credits.ts`).
+- Account deletion: after the logical delete commits, physical cleanup of stored data runs from a durable queue with
+  retries, so an interrupted cleanup never leaves orphaned data (code review of 005, 2026-12-08; mock: `services/mock/auth.ts`).
+- Saved-card purchases: besides the idempotency key per attempt, refuse a second saved-card charge for the same account
+  while one is in progress, so a user who leaves Credits mid-payment and clicks Buy again on return is not charged twice
+  (re-review of 005 fixes, 2026-12-08; the client guard in `features/credits/purchase-guard.ts` is only a safety net).
+- Card setup: the setup state lives at the provider / server; a setup abandoned mid-Save (Back before the response)
+  expires there and can't be completed later from a stale page (re-review of 005 fixes, 2026-12-08).
+- Mock only, dropped with the mock: `?demo=fail:cardwrite` does not fail Cancel; test F's `holdStore('purchases')`
+  barrier also holds the new page's sweep (re-review of 005 fixes, 2026-12-08).
+
+## Accepted client limits (005, owner 2026-12-08)
+
+- After a card action returns `expired` / `not-found`, the card's actions are enabled again for the moment until the
+  list refresh lands.
+- A microphone choice saved in another tab exactly while Settings opens can be missed until the next change or reload.

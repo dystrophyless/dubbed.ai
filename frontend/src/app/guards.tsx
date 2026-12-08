@@ -13,12 +13,13 @@ import { useSession } from "@/services";
 const SIGN_IN = "/sign-in";
 
 /** Wraps the product routes: guest → sign-in (remembering the page), unfinished sign-up → its step. */
-export function RequireAccount({ children }: { children?: ReactNode }) {
+export function RequireAccount({ children, sessionFallback }: { children?: ReactNode; sessionFallback?: ReactNode }) {
   const session = useSession();
-  const { pathname, search } = useLocation();
+  const { pathname, search, hash } = useLocation();
+  if (sessionFallback && (session.isPending || (session.isError && !session.data))) return <main id="main">{sessionFallback}</main>;
   if (session.isPending) return <AuthLoadingView brandHref={SIGN_IN} />;
   const data = session.data ?? null;
-  if (!data) return <Navigate to={signInUrl(`${pathname}${search}`)} replace />;
+  if (!data) return <Navigate to={signInUrl(`${pathname}${search}${hash}`)} replace />;
   const stageRoute = routeForStage(data.stage);
   if (stageRoute) return <Navigate to={stageRoute} replace />;
   return <>{children ?? <Outlet />}</>;

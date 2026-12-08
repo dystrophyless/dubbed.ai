@@ -35,7 +35,9 @@ import { tryAcquire, whenFree } from "../media/capture-lock";
 import { loadMicrophone } from "../media/mic-preference";
 import { recordableFormat, renderMix } from "../media/mixer";
 import * as db from "./db";
+import { withAccountDataLock } from "./account-data-lock";
 import { credits } from "./credits";
+import { createMockCards } from "./cards";
 import { createMockAuth } from "./auth";
 import * as authDb from "./auth-db";
 import { normaliseEmail } from "../rules/auth";
@@ -151,17 +153,30 @@ function toProject(p: ProjectRecord, takes: TakeRecord[], t = now()): Project {
 
 const decoding = new Set<string>();
 
+function writePreparation<T>(
+  stores: db.StoreName[], work: (stores: Record<db.StoreName, IDBObjectStore>) => Promise<T>,
+  onCommit: (result: T) => void,
+): Promise<T> {
+  const accountId = db.currentAccountId();
+  if (!accountId) return Promise.reject(new db.DataAccessError("guest"));
+  return withAccountDataLock(accountId, async () => {
+    const result = await db.write(stores, work, undefined, { accountId });
+    onCommit(result);
+    return result;
+  });
+}
+
 async function advance(id: ProjectId): Promise<ProjectRecord | undefined> {
   const before = await db.get<ProjectRecord>("projects", id);
   if (!before || before.state !== "preparing" || !before.run) return before;
   const status = prepStatus(before.run, now());
   if (status.phase !== "failed" && status.phase !== "ready" && status.phase !== "no_dialogue") return before;
 
-  const after = await db.write(["projects", "kv", "turns", "history"], async (s) => {
+  const { project: after } = await writePreparation(["projects", "kv", "turns", "history"], async (s) => {
     const p = (await db.req(s.projects.get(id))) as ProjectRecord | undefined;
-    if (!p || p.state !== "preparing" || !p.run) return p; // another tab got here first
+    if (!p || p.state !== "preparing" || !p.run) return { project: p, settled: false }; // another tab got here first
     const status = prepStatus(p.run, now());
-    if (status.phase !== "failed" && status.phase !== "ready" && status.phase !== "no_dialogue") return p;
+    if (status.phase !== "failed" && status.phase !== "ready" && status.phase !== "no_dialogue") return { project: p, settled: false };
     const all = (await db.req(s.projects.getAll())) as ProjectRecord[];
     const acc = ((await db.req(s.kv.get("account"))) as AccountRecord | undefined) ?? DEFAULT_ACCOUNT;
     const ledger = { balance: acc.balance, reserved: reservedTotal(all) };
@@ -184,10 +199,12 @@ async function advance(id: ProjectId): Promise<ProjectRecord | undefined> {
     }
     await finishRun(s.history, p, status.phase === "failed" ? "failure" : "settle");
     s.projects.put(next);
-    return next;
+    return { project: next, settled: true };
+  }, ({ settled }) => {
+    if (!settled) return;
+    db.emit({ kind: "credits" });
+    db.emit({ projectId: id, kind: "project" });
   });
-  db.emit({ kind: "credits" });
-  db.emit({ projectId: id, kind: "project" });
   if (after?.state === "recording") void decodeTurnPeaks(id);
   return after;
 }
@@ -346,12 +363,22 @@ function revokeUrls(projectId: string) {
 
 export function createMockServices(): Services {
   const authFlags = { failAuth: false, googleFail: false };
+  let failCards = false;
+  let failCardWrite = false;
   const services: Services = {
     adapter: "mock",
     auth: createMockAuth(authFlags),
     subscribe: db.subscribe,
 
     credits,
+    cards: createMockCards({
+      consumeFailure: (kind) => {
+        const failed = failCards || (kind !== "read" && failCardWrite);
+        if (kind === "read") failCards = false; else { failCards = false; failCardWrite = false; }
+        return failed;
+      },
+      write: (stores, work, scope) => db.write(stores, work, undefined, scope),
+    }),
 
     account: {
       async get(): Promise<Account> {
@@ -497,7 +524,7 @@ export function createMockServices(): Services {
 
       async start(id) {
         const cfg = await settings();
-        const result = await db.write(["projects", "kv", "history"], async (s) => {
+        const result = await writePreparation(["projects", "kv", "history"], async (s) => {
           const p = (await db.req(s.projects.get(id))) as ProjectRecord | undefined;
           if (!p || p.state !== "draft") return fail("state" as const);
           const all = (await db.req(s.projects.getAll())) as ProjectRecord[];
@@ -518,10 +545,12 @@ export function createMockServices(): Services {
           s.kv.put({ ...acc, balance: a.balance }, "account");
           s.projects.put(next);
           return ok(next);
+        }, (result) => {
+          if (!result.ok) return;
+          db.emit({ projectId: id, kind: "project" });
+          db.emit({ kind: "credits" });
         }).catch(() => fail("storage" as const));
         if (!result.ok) return result;
-        db.emit({ projectId: id, kind: "project" });
-        db.emit({ kind: "credits" });
         return ok(toProject(result.value, []));
       },
 
@@ -536,7 +565,7 @@ export function createMockServices(): Services {
 
       async cancel(id) {
         await advance(id);
-        const result = await db.write(["projects", "kv", "videos", "history"], async (s) => {
+        return writePreparation(["projects", "kv", "videos", "history"], async (s) => {
           const p = (await db.req(s.projects.get(id))) as ProjectRecord | undefined;
           if (!p) return fail("not-found" as const);
           if (p.state !== "preparing" || !p.run) return fail("state" as const);
@@ -551,17 +580,16 @@ export function createMockServices(): Services {
           s.projects.delete(id); // cancelled = removed, slot freed
           s.videos.delete(id);
           return ok({ charged: m.charged });
-        });
-        if (result.ok) {
+        }, (result) => {
+          if (!result.ok) return;
           db.emit({ projectId: id, kind: "removed" });
           db.emit({ kind: "credits" });
-        }
-        return result;
+        });
       },
 
       async retry(id) {
         const cfg = await settings();
-        const result = await db.write(["projects", "kv", "history"], async (s) => {
+        const result = await writePreparation(["projects", "kv", "history"], async (s) => {
           const p = (await db.req(s.projects.get(id))) as ProjectRecord | undefined;
           if (!p || p.state !== "failed") return fail("state" as const);
           const all = (await db.req(s.projects.getAll())) as ProjectRecord[];
@@ -582,10 +610,12 @@ export function createMockServices(): Services {
           s.kv.put({ ...acc, balance: a.balance }, "account");
           s.projects.put(next);
           return ok(next);
+        }, (result) => {
+          if (!result.ok) return;
+          db.emit({ projectId: id, kind: "project" });
+          db.emit({ kind: "credits" });
         });
         if (!result.ok) return result;
-        db.emit({ projectId: id, kind: "project" });
-        db.emit({ kind: "credits" });
         return ok(toProject(result.value, []));
       },
 
@@ -665,7 +695,7 @@ export function createMockServices(): Services {
           const session = await services.auth.session();
           const capture = await captureFixedWindow({
             durationMs: opts.windowMs,
-            deviceId: session ? loadMicrophone(session.accountId) ?? undefined : undefined,
+            deviceId: session ? loadMicrophone(session.accountId)?.deviceId : undefined,
             signal: opts.signal,
             stop: opts.stop,
             onStarted: opts.onStarted,
@@ -838,7 +868,9 @@ export function createMockServices(): Services {
           await db.deleteDataDb("dubbed-mock");
         }
         await services.auth.signOut();
-        for (const account of accounts) if (account.id !== "demo") await db.deleteDataDb(account.dataDb);
+        for (const name of await db.registeredAndOrphanedDataDbs(accounts.map((account) => account.dataDb))) {
+          await db.deleteDataDb(name);
+        }
         await authDb.write([...authDb.STORES], (s) => {
           for (const name of authDb.STORES) s[name].clear();
           const at = now();
@@ -847,6 +879,8 @@ export function createMockServices(): Services {
         });
         authFlags.failAuth = false;
         authFlags.googleFail = false;
+        failCards = false;
+        failCardWrite = false;
         db.emit({ kind: "reset" });
       },
       async set(p) {
@@ -861,8 +895,10 @@ export function createMockServices(): Services {
         });
         if (p.failAuth) authFlags.failAuth = true;
         if (p.googleFail) authFlags.googleFail = true;
+        if (p.failCards) failCards = true;
+        if (p.failCardWrite) failCardWrite = true;
         const { balance, slotLimit, fillSlots, signin: _signin, signout: _signout, codeExpire: _expire,
-          failAuth: _failAuth, googleFail: _googleFail, ...rest } = p;
+          failAuth: _failAuth, googleFail: _googleFail, failCards: _failCards, failCardWrite: _failCardWrite, ...rest } = p;
         if (Object.keys(rest).length === 0 && balance === undefined && slotLimit === undefined && !fillSlots) return;
         const signedIn = await authDb.currentAccount();
         if (!signedIn || signedIn.stage !== "active") return;

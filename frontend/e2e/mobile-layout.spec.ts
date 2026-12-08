@@ -39,6 +39,12 @@ for (const lang of ["en", "ru"] as const) {
     await expect(page).toHaveURL(/\/checkout\/[^/]+$/);
     await expect(page.getByTestId("checkout-page")).toHaveAttribute("data-state", "default");
     await fitsViewport(page, page.locator("main > div").first());
+    const save = page.getByTestId("checkout-save-card");
+    await expect(save.getByRole("checkbox")).toHaveAccessibleName(lang === "en" ? "Save this card for next time" : "Сохранить карту для следующих покупок");
+    await expect(save.getByRole("checkbox")).toHaveAccessibleDescription(lang === "en"
+      ? "Pay in one click on Credits. The card number stays with the payment provider."
+      : "Платите в один клик на странице «Кредиты». Номер карты хранит платёжный провайдер.");
+    await fitsViewport(page, save);
     await fitsViewport(page, page.getByTestId("checkout-pay"));
     await fitsViewport(page, page.getByRole("button", { name: lang === "en" ? "Back to Dubbed" : "Назад в Dubbed" }));
     await noHorizontalScroll(page);
@@ -146,6 +152,11 @@ for (const lang of ["en", "ru"] as const) {
       await gotoGuest(page, route, lang);
       await expect(page.getByTestId(id)).toBeVisible();
       await expect(page.locator("html")).toHaveAttribute("lang", lang);
+      if (route === "/sign-up") {
+        await expect(page.getByText(lang === "en"
+          ? "New accounts get 120 credits — about two minutes of dubbing."
+          : "Новым аккаунтам — 120 кредитов, около двух минут озвучки.")).toBeVisible();
+      }
       await fitsViewport(page, page.getByTestId(primary));
       await noHorizontalScroll(page);
     }
@@ -162,6 +173,114 @@ for (const lang of ["en", "ru"] as const) {
     await expect(page).toHaveURL(/\/sign-up\/microphone$/);
     await expect(page.getByTestId("microphone-page")).toBeVisible();
     await fitsViewport(page, page.getByTestId("mic-finish"));
+    await noHorizontalScroll(page);
+  });
+}
+
+// Feature 005: the real phone section screens and the provider form. Story tests exercise their mutations.
+for (const copy of [
+  { lang: "en", menu: "Open menu", settings: "Settings", profile: "Profile", account: "Account", payment: "Payment methods", microphone: "Microphone" },
+  { lang: "ru", menu: "Открыть меню", settings: "Настройки", profile: "Профиль", account: "Аккаунт", payment: "Способы оплаты", microphone: "Микрофон" },
+] as const) {
+  test(`Settings · ${copy.lang} · the index, four sections and card setup fit 390×844`, async ({ page }) => {
+    await resetDemo(page, "", "/projects", copy.lang);
+    await page.getByRole("button", { name: copy.menu }).click();
+    await page.getByRole("link", { name: copy.settings, exact: true }).click();
+    const settings = page.getByTestId("settings-page");
+    await expect(settings).toHaveAttribute("data-view", "index");
+    await expect(page.getByTestId("section-nav")).toBeHidden();
+    await fitsViewport(page, page.getByTestId("section-list"));
+    await expect(page.locator("html")).toHaveAttribute("lang", copy.lang);
+    await noHorizontalScroll(page);
+
+    for (const [section, primary] of [
+      ["profile", "photo-upload"],
+      ["account", "password-row"],
+      ["microphone", "mic-test"],
+      ["payment", "card-add"],
+    ] as const) {
+      await page.getByTestId(`section-row-${section}`).click();
+      await expect(page).toHaveURL(new RegExp(`/settings/${section}$`));
+      await expect(settings).toHaveAttribute("data-view", "section");
+      const content = page.getByTestId(`section-${section}`);
+      await expect(content.getByRole("heading", { level: 1, name: copy[section] })).toBeFocused();
+      await fitsViewport(page, content.getByTestId(primary));
+      if (section === "account") await fitsViewport(page, content.getByTestId("delete-row"));
+      await noHorizontalScroll(page);
+      if (section !== "payment") {
+        await content.getByRole("link", { name: copy.settings, exact: true }).click();
+        await expect(page).toHaveURL(/\/settings$/);
+        await expect(page.getByTestId("section-list")).toBeVisible();
+      }
+    }
+    await page.getByTestId("card-add").click();
+    await expect(page).toHaveURL(/\/checkout\/setup\/[^/]+$/);
+    await expect(page.getByTestId("card-setup-page")).toHaveAttribute("data-state", "default");
+    await fitsViewport(page, page.getByTestId("card-setup-save"));
+    await fitsViewport(page, page.getByTestId("card-setup-back"));
+    await noHorizontalScroll(page);
+  });
+}
+
+test("Settings · RU · the 430px password sheet keeps both fields and footer actions within the viewport", async ({ page }) => {
+  await page.setViewportSize({ width: 430, height: 932 });
+  await resetDemo(page, "", "/settings/account", "ru");
+  await page.getByTestId("password-row").click();
+  const sheet = page.getByRole("dialog", { name: "Изменить пароль" });
+  const next = sheet.getByLabel("Новый пароль", { exact: true });
+  const repeat = sheet.getByLabel("Повторите новый пароль", { exact: true });
+  const cancel = sheet.getByRole("button", { name: "Отмена" });
+  const submit = sheet.getByTestId("password-submit");
+  await expect(sheet.locator('input[autocomplete="current-password"]')).toHaveCount(0);
+  await next.fill("123456");
+  await repeat.fill("different");
+  await submit.click();
+  await expect(next).toHaveAttribute("aria-invalid", "true");
+  await expect(repeat).toHaveAttribute("aria-invalid", "true");
+  for (const control of [sheet, next, repeat, cancel, submit]) await fitsViewport(page, control);
+  const cancelBox = (await cancel.boundingBox())!;
+  const submitBox = (await submit.boundingBox())!;
+  expect(cancelBox.y).toBeCloseTo(submitBox.y, 0);
+  expect(cancelBox.x + cancelBox.width).toBeLessThan(submitBox.x);
+  await noHorizontalScroll(page);
+});
+
+test("Credits · RU · the 430px declined view keeps equal Buy gutters and offers cards through Change", async ({ page }) => {
+  await page.setViewportSize({ width: 430, height: 932 });
+  // This approved shared-view state isolates the layout regression from the saved-card purchase journey.
+  await gotoGuest(page, "/prototypes/002-credits-flow-mock/credits?state=card-declined", "ru");
+  const notice = page.getByTestId("credits-notice");
+  const change = page.getByTestId("credits-change-card");
+  const buy = page.getByTestId("credits-buy");
+  await expect(notice).toHaveAttribute("data-kind", "card-declined");
+  await expect(notice).toContainText("Ничего не списано.");
+  await expect(notice.getByTestId("credits-pay-other")).toBeHidden();
+  await expect(buy).toHaveAccessibleName("Купить · $9 · Mastercard •••• 4444");
+  await fitsViewport(page, notice);
+  await fitsViewport(page, buy);
+  await fitsViewport(page, change);
+  const packBox = (await page.getByTestId("credits-packs").boundingBox())!;
+  const buyBox = (await buy.boundingBox())!;
+  const changeBox = (await change.boundingBox())!;
+  const buyRight = buyBox.x + buyBox.width;
+  const left = buyBox.x - packBox.x;
+  const right = packBox.x + packBox.width - buyRight;
+  expect(left).toBeGreaterThan(0);
+  expect(right).toBeCloseTo(left, 0);
+  expect(changeBox.x + changeBox.width).toBeCloseTo(buyRight, 0);
+  expect(changeBox.y + changeBox.height).toBeLessThan(buyBox.y);
+  await change.click();
+  await expect(page.getByRole("menuitem", { name: "Оплатить другой картой" })).toBeVisible();
+  await noHorizontalScroll(page);
+});
+
+for (const [lang, message] of [["en", "Account deleted"], ["ru", "Аккаунт удалён"]] as const) {
+  test(`Sign in · ${lang} · the account-deleted notice fits 390×844`, async ({ page }) => {
+    await gotoGuest(page, "/prototypes/005-settings-mock/sign-in?state=account-deleted", lang);
+    const notice = page.getByTestId("auth-notice");
+    await expect(notice).toHaveAttribute("data-kind", "account-deleted");
+    await expect(notice).toContainText(message);
+    await fitsViewport(page, notice);
     await noHorizontalScroll(page);
   });
 }

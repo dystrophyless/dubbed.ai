@@ -8,7 +8,7 @@ import { createContext, useContext, useEffect, useRef, useState, type ReactNode 
 import type { ChangeEvent, DemoOutcome, Project, ProjectId, PurchaseId, Services } from "./contracts";
 import { createMockServices } from "./mock";
 import { currentAccountId } from "./mock/db";
-import type { AuthPort, Session } from "./contracts";
+import type { AccountScope, AuthPort, Session } from "./contracts";
 import { isSlotLimit } from "./rules/slots";
 import { signInUrl } from "./rules/auth";
 
@@ -23,6 +23,10 @@ export function createServices(adapter: "mock" = "mock"): Services {
 
 export const qk = {
   session: ["session"] as const,
+  accountSummary: (accountId: string) => ["settings", accountId, "account-summary"] as const,
+  profilePhoto: (accountId: string) => ["settings", accountId, "profile-photo"] as const,
+  cards: (accountId: string) => ["settings", accountId, "cards"] as const,
+  cardSetup: (accountId: string, id: string) => ["settings", accountId, "card-setup", id] as const,
   account: ["account"] as const,
   credits: { packs: ["credits", "packs"] as const, history: (page: number) => ["credits", "history", page] as const },
   purchase: (id: string) => ["purchase", id] as const,
@@ -43,13 +47,22 @@ export const isActive = (p: Project | null | undefined) =>
   Boolean(p && (p.state === "queued" || p.state === "preparing" || p.state === "assembling" || p.pendingVersion !== null));
 
 export function invalidateFor(client: QueryClient, e: ChangeEvent) {
+  if (e.kind === "cards") {
+    void client.invalidateQueries({ predicate: (q) => q.queryKey[0] === "settings" && q.queryKey[2] === "cards" });
+    return;
+  }
   if (e.kind === "session") {
     void client.invalidateQueries({ queryKey: qk.session });
+    void client.invalidateQueries({ predicate: (q) => q.queryKey[0] === "settings" && q.queryKey[2] === "profile-photo" });
     return;
   }
   if (e.kind === "result-progress" && e.projectId) {
     void client.invalidateQueries({ queryKey: qk.result(e.projectId) });
     return;
+  }
+  if (["credits", "purchase", "project", "removed", "demo", "reset"].includes(e.kind)) {
+    const accountId = client.getQueryData<Session | null>(qk.session)?.accountId;
+    if (accountId) void client.invalidateQueries({ queryKey: qk.accountSummary(accountId), exact: true, type: "active" });
   }
   if (["credits", "purchase", "project", "removed"].includes(e.kind)) {
     void client.invalidateQueries({ queryKey: ["credits", "history"] });
@@ -67,7 +80,8 @@ export function invalidateFor(client: QueryClient, e: ChangeEvent) {
       void client.invalidateQueries({ queryKey: key });
     }
   } else {
-    void client.invalidateQueries({ predicate: (query) => query.queryKey[0] !== "credits" || query.queryKey[1] !== "packs" });
+    void client.invalidateQueries({ predicate: (query) =>
+      query.queryKey[0] !== "settings" && (query.queryKey[0] !== "credits" || query.queryKey[1] !== "packs") });
   }
 }
 
@@ -85,6 +99,8 @@ export function parseDemo(key: string | undefined, arg: string | undefined): Par
   if (key === "signout" && arg === undefined) return { signout: true };
   if (key === "code" && arg === "expire") return { codeExpire: true };
   if (key === "fail" && arg === "auth") return { failAuth: true };
+  if (key === "fail" && arg === "cards") return { failCards: true };
+  if (key === "fail" && arg === "cardwrite") return { failCardWrite: true }; // the next card change (not the list read) fails
   if (key === "google" && arg === "fail") return { googleFail: true };
   if (key === "balance") return { balance: wholeNumber(arg) };
   if (key === "payment" && (arg === "success" || arg === "declined")) return { payment: arg };
@@ -135,9 +151,28 @@ export function accountChangeTarget(opened: string | null, session: Session | nu
 /** Set while this tab's own Sign out runs: the one account-switch reload then goes to a plain /sign-in (the user chose to leave). */
 let ownSignOut = false;
 export const markOwnSignOut = (on: boolean) => { ownSignOut = on; };
+const ownDeletions = new Set<string>();
+const NOTICE_KEY = "dubbed.notice";
+const DELETED_NOTICE = "account-deleted";
+
+function redirectAfterDeletion() {
+  try { window.sessionStorage.setItem(NOTICE_KEY, DELETED_NOTICE); }
+  catch { /* Navigation still works when session storage is unavailable. */ }
+  window.location.replace("/sign-in");
+}
+
+export function hasAccountDeletedNotice(): boolean {
+  try { return window.sessionStorage.getItem(NOTICE_KEY) === DELETED_NOTICE; }
+  catch { return false; }
+}
+
+export function clearAccountDeletedNotice() {
+  try { window.sessionStorage.removeItem(NOTICE_KEY); }
+  catch { /* Session storage may be unavailable. */ }
+}
 
 function reloadIfAccountChanged(opened: string | null, session: Session | null) {
-  const target = accountChangeTarget(opened, session, `${window.location.pathname}${window.location.search}`);
+  const target = accountChangeTarget(opened, session, `${window.location.pathname}${window.location.search}${window.location.hash}`);
   if (target && ownSignOut && !session) { window.location.replace("/sign-in"); return; }
   if (target) window.location.replace(target);
 }
@@ -152,8 +187,13 @@ export function ServicesProvider({ services, children }: { services?: Services; 
   useEffect(() => value.subscribe((e) => {
     // `?demo=reset,signin` signs out and in while the app is still starting: no page is open yet, so nothing to reload
     if (e.kind === "session" && readyRef.current) {
+      const deletionId = e.accountDeletion?.requestId;
+      if (deletionId && ownDeletions.delete(deletionId)) {
+        redirectAfterDeletion();
+        return;
+      }
       const opened = value.adapter === "mock" ? currentAccountId() : null;
-      void value.auth.session().then((session) => reloadIfAccountChanged(opened, session));
+      void value.auth.session().then((session) => reloadIfAccountChanged(opened, session)).catch(() => undefined);
     }
     invalidateFor(client, e);
   }), [value, client]);
@@ -186,7 +226,7 @@ export function useSession() {
   }, refetchOnWindowFocus: true });
 }
 
-function useAuthMutation<K extends Exclude<keyof AuthPort, "session">>(method: K) {
+function useAuthMutation<K extends Exclude<keyof AuthPort, "session" | "changePassword" | "setPassword" | "accountSummary" | "deleteAccount" | "saveProfile" | "photo">>(method: K) {
   const s = useServices();
   const mutationFn = s.auth[method] as (arg: Parameters<AuthPort[K]>[0]) => Promise<Awaited<ReturnType<AuthPort[K]>>>;
   return useMutation<Awaited<ReturnType<AuthPort[K]>>, Error, Parameters<AuthPort[K]>[0]>({ mutationFn });
@@ -205,6 +245,67 @@ export const useSignOut = () => useAuthMutation("signOut");
 export const useStartReset = () => useAuthMutation("startReset");
 export const useCheckResetCode = () => useAuthMutation("checkResetCode");
 export const useFinishReset = () => useAuthMutation("finishReset");
+export function useSavePassword(accountId: string) {
+  const { auth } = useServices();
+  const scope: AccountScope = { accountId };
+  return useMutation({ mutationFn: async ({ next, mode }: { next: string; mode: "change" | "set" }) =>
+    mode === "change" ? auth.changePassword({ next }, scope) : auth.setPassword({ next }, scope) });
+}
+
+export function useAccountSummary(accountId: string, enabled: boolean) {
+  const { auth } = useServices();
+  return useQuery({ queryKey: qk.accountSummary(accountId), queryFn: () => auth.accountSummary({ accountId }), enabled });
+}
+
+/** Every consumer owns and releases its own display URL; the shared query stores only the Blob. */
+export function useObjectUrl(blob: Blob | null | undefined) {
+  const [display, setDisplay] = useState<{ blob: Blob; url: string } | null>(null);
+  useEffect(() => {
+    // oxlint-disable-next-line react/set-state-in-effect -- Clear the released URL before the same Blob can be selected again.
+    if (!blob) { setDisplay(null); return; }
+    const url = URL.createObjectURL(blob);
+    // oxlint-disable-next-line react/set-state-in-effect -- The URL is an allocated browser resource, released by this effect.
+    setDisplay({ blob, url });
+    return () => URL.revokeObjectURL(url);
+  }, [blob]);
+  return display && display.blob === blob ? display.url : null;
+}
+
+export function useProfilePhoto(account: Session | null | undefined) {
+  const { auth } = useServices();
+  const query = useQuery({
+    queryKey: qk.profilePhoto(account?.accountId ?? ""),
+    queryFn: () => auth.photo({ accountId: account!.accountId }),
+    enabled: Boolean(account?.hasPhoto), retry: false,
+  });
+  const blob = account?.hasPhoto ? query.data : null;
+  const url = useObjectUrl(blob);
+  return { ...query, blob, url };
+}
+
+export function useSaveProfile(accountId: string) {
+  const { auth } = useServices();
+  return useMutation({ mutationFn: (input: { name: string; photo?: Blob | null }) => auth.saveProfile(input, { accountId }) });
+}
+
+export function useDeleteAccount(accountId: string) {
+  const { auth } = useServices();
+  const client = useQueryClient();
+  return useMutation({ mutationFn: async () => {
+    const requestId = crypto.randomUUID();
+    ownDeletions.add(requestId);
+    try {
+      const result = await auth.deleteAccount({ accountId, requestId });
+      if (result.ok && ownDeletions.has(requestId)) {
+        const current = client.getQueryData<Session | null>(qk.session);
+        if (!current || current.accountId === accountId) redirectAfterDeletion();
+      }
+      return result;
+    } finally {
+      ownDeletions.delete(requestId);
+    }
+  } });
+}
 
 /* ---------- read hooks ---------- */
 
@@ -219,9 +320,19 @@ export function useCreditsHistory(page: number) {
   return useQuery({ queryKey: qk.credits.history(page), queryFn: () => s.credits.history(page), placeholderData: keepPreviousData });
 }
 
-export function usePurchase(id: PurchaseId | string | undefined) {
+export function usePurchase(id: PurchaseId | string | undefined, accountId?: string) {
   const s = useServices();
-  return useQuery({ queryKey: qk.purchase(id ?? ""), queryFn: () => s.credits.getPurchase(id as PurchaseId), enabled: Boolean(id) });
+  return useQuery({ queryKey: qk.purchase(id ?? ""), queryFn: () => s.credits.getPurchase(id as PurchaseId, accountId ? { accountId } : undefined), enabled: Boolean(id) });
+}
+
+export function useCards(accountId: string | undefined) {
+  const { cards } = useServices();
+  return useQuery({ queryKey: qk.cards(accountId ?? ""), queryFn: () => cards.list({ accountId: accountId! }), enabled: Boolean(accountId), retry: false });
+}
+
+export function useCardSetup(accountId: string, id: string | null) {
+  const { cards } = useServices();
+  return useQuery({ queryKey: qk.cardSetup(accountId, id ?? ""), queryFn: () => cards.getCardSetup(id!, { accountId }), enabled: Boolean(id) });
 }
 
 export function useAccount() {

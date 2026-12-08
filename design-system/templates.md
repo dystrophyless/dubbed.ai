@@ -12,7 +12,7 @@ Signed out and authenticating (incl. the microphone step)?   → Auth
 The public marketing page?                                     → Landing
 A whole-page state (not found, service error, offline)?       → Status
 "My projects" — a list of the user's items with progress?      → Projects (list)
-Account preferences, microphone, password, deletion?           → Settings
+Account: profile, sign-in, saved cards, microphone, deletion?  → Settings
 Balance, packs and history?                                    → Credits
 Starting a new project from a video?                           → New dub          (Phase 4 high-fi: /prototypes/new-dub/page)
 Waiting for preparation?                                       → Processing       (Phase 4 high-fi: /prototypes/processing/page)
@@ -80,11 +80,63 @@ changed first**, or Name A–Z). One `List` in one card: an 80px 16:9 frame, nam
 whole row opens the project (hover: the whole row washes, the name turns accent); `⋯` = Rename, Delete (confirm). Empty =
 EmptyState → New dub (the only page-level primary). Slots full = warning Alert with "Buy credits".
 
-### Settings — `/styleguide/templates/settings` (Phase 3)
-States: `default` `loading` `saving` `error`
-Two panels (narrow 720). **Account** — rows Email · Password ("Change" → dialog) · Delete account (red "Delete" →
-confirm). **Microphone** — "Test microphone" in the panel header, device Select, thin level bar, status line.
-The interface language is not here (it is in the top bar).
+### Settings — `/styleguide/templates/settings` (feature 005, **round 3 approved 2026-11-26**)
+Feature 005 extends the Settings template approved at Gate 3 to four sections. The approved section-menu variant is
+refined direction B. The template `frontend/src/pages/styleguide/templates/Settings.tsx` and the 005 prototype render
+the same `SettingsDemo` and the views in `frontend/src/features/settings/views/`. See
+[`specs/005-settings-mock/ui-spec.md`](../specs/005-settings-mock/ui-spec.md) for the approved states.
+
+Sections **Profile · Account · Payment methods · Microphone**, each at its own address (`/settings/<section>`; template
+`/styleguide/templates/settings/<section>?state=`). States: `default` `loading` `error` · `profile-changed`
+`profile-saving` `profile-file-error` `profile-empty` · `account-password` `account-delete` `account-google` ·
+`payment-empty` `payment-remove` `payment-limit` `payment-provider` `payment-added` `payment-cancelled` ·
+`microphone-testing` `microphone-blocked` (a section's state opens its section).
+```
+Desktop >= 1024 — Container content; h1 "Settings" over [tray 272 | section, fills the rest]
++ tray (white card) -----------+   Payment methods                                   <- 24px title
+| [▣] Profile                  |   Cards you can pay with on Credits. …             <- one line
+|     Alex Morgan              |   +- SUMMARY ---------------------------------------+
+| [▣] Account                  |   | [ the default card ]  Default card          ⋯ |
+|     alex@example.com         |   | [  •••• 4242  VISA  ]  Visa •••• 4242          |
+| [■] Payment methods  ← tint  |   |                        what it is for · meta   |
+|     Visa •••• 4242           |   |                        ─────────────────────── |
+| [▣] Microphone               |   |                        [+ Add card]  ▬▬▬▭▭ 3/5 |
+|     USB Audio (Blue Yeti)    |   +------------------------------------------------+
++------------------------------+   +- CONTENT panel: title, rows (64px, hairlines) -+
+Phone < 1024 — /settings: h1 · identity card (avatar 48, name, "Name, photo…", ›) · one card of the other sections
+(accent tiles, data hint, ›). /settings/<section>: ← Settings · h1 · one line · the same panels, stacked.
+```
+- **Rhythm**: header → first panel 24 · panel → panel 16 · panel padding 20 (summaries 24) · rows 64 with inset
+  hairlines · footers 56 on a faint wash. **Type**: section title 24 · identity name 24 · summary value 18 · panel title
+  16 · row title 13 medium · meta 12 muted. One radius (card 10), one shadow (`--shadow-card`; `--shadow-lift` only on
+  the photo and the card visual).
+- **Tray** (the pack's layer-stack list on a white card): 32px icon tile · label 13 medium · the section's live data as a
+  12px hint (name, email, default card, microphone) — never truncated in normal data. Current = accent wash, accent label,
+  accent tile; no ring. Links with `aria-current="page"`, focus ring inside.
+- **Summary panel** opens every section — what you have at a glance + the section's one primary action:
+  Profile = indigo cover (gradient + soft shine), the 80px photo on its edge (white ring + lift), 24px name, email, photo
+  actions on the right ("Upload photo" / "Change photo" + "Remove"), and under a hairline ONE meta line (credits ·
+  member since · Google linked — one icon + text style) with the format hint (or the refused-file reason, red).
+  Account = email tile, the email at 18px, "Verified" in green. Payment = the default card drawn as a card (accent
+  gradient, shine, chip in the card's own ink, brand mark — VISA wordmark / two discs — number, expiry) beside "Default
+  card · Visa •••• 4242", what it is used for, where the number lives, and under a hairline the primary "Add card" with
+  the capacity bar (5 segments, "3 of 5 cards saved"; full = disabled + the reason); every destructive action is in ⋯.
+  Empty = a dashed card outline + "No saved cards" + "Add card". Microphone = a stage (accent wash) with the live halo
+  around the mic (decorative; the thin `LevelMeter` is the measurement), "Recording with" + device, a status line ("Not
+  tested yet" / "Say something…" / green "We hear you"), primary "Test microphone" ↔ secondary "Stop test"; blocked =
+  red mic, red status, the steps Alert with "Try again".
+- **Content panels**: Profile "Details" (Name as a label-left / field-right form row) with a footer that is quiet when
+  clean ("✓ No changes") and shows "● Unsaved changes · Discard · Save changes" when dirty — no pale disabled primary;
+  Account "Sign-in methods" (Email and password → Change / Set a password; Google → green "Linked") and a red-titled
+  "Danger zone" (Delete → confirm dialog); Payment "Other cards" (mini card glyph, expiry, red "Expired", ⋯ = Make
+  default · Remove); Microphone "Input" (device Select as a form row, the headphones tip).
+- **Loading** = skeletons in the summary + rows shape; **error** = a card with a danger EmptyState + Try again.
+- **Phone**: summaries and form rows stack. Action rows open bottom sheets with a tap on the row. The password sheet
+  asks for the new password twice and shows Cancel and submit in one row. The name field uses body text at rest and
+  16 px when focused.
+- Add card → the payment provider's page (demo stand-in, feature 002 checkout style: Auth archetype outside the shell,
+  "Save a card", a demo-page warning, demo cards as radios, "Save card", "Back to Dubbed") → back with a toast, or an info
+  Alert when the user came back without a card.
 
 ### Credits — `/styleguide/templates/credits` (Phase 3)
 States: `default` `loading` `empty-history` `error` `purchasing`; real page additions approved 2026-11-15:
@@ -96,6 +148,9 @@ ONE primary "Buy 1 000 credits · $9"; `purchasing` = cards locked, button loadi
 placeholders (brief §5). History has one row per project run, changing in place, and a demo-only adjustment row.
 The simulated payment page `/checkout/:purchaseId` uses the Auth archetype outside the product shell. Details:
 `specs/002-credits-flow-mock/ui-spec.md`.
+Feature 005 adds saved-card choices. On narrow screens Buy fills the card footer inside equal side padding. On phones
+the declined-card warning is text only, and the Change menu under the packs offers the other cards. See S8 in
+[`specs/005-settings-mock/ui-spec.md`](../specs/005-settings-mock/ui-spec.md).
 
 ### Status — `/styleguide/templates/status` (Phase 3)
 States: `not-found` `error` `offline`

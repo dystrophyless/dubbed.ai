@@ -35,8 +35,8 @@ describe("recording commit races", () => {
     });
     const session = await services.auth.session();
     expect(session).not.toBeNull();
-    saveMicrophone(session!.accountId, "chosen-mic");
-    saveMicrophone("another-account", "other-mic");
+    saveMicrophone(session!.accountId, { deviceId: "chosen-mic", label: "Chosen microphone" });
+    saveMicrophone("another-account", { deviceId: "other-mic", label: "Other microphone" });
     vi.mocked(captureFixedWindow).mockResolvedValueOnce(capture);
     await services.studio.record({ projectId: id, async release() {} }, 1, {
       windowMs: 1000, signal: new AbortController().signal, onStarted() {}, onProgress() {},

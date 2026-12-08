@@ -17,12 +17,18 @@ export const fail = <E extends string>(error: E): { ok: false; error: E } => ({ 
 /* ---------- Authentication ---------- */
 
 export type AuthStage = "verify" | "microphone" | "active";
-export type Session = { accountId: string; email: string; stage: AuthStage; hasPassword: boolean; googleName: string | null };
+export type Session = { accountId: string; email: string; stage: AuthStage; hasPassword: boolean; googleName: string | null;
+  displayName: string | null; hasPhoto: boolean; createdAt: number };
+export type ActivationResult = Session & { welcomeCredits: number };
 export type CodePurpose = "verify" | "reset";
 export type CodeSent = { email: string; resendAt: number; expiresAt: number };
 export type CodeError = "wrong-code" | "expired" | "attempts" | "storage";
 export type CodeOutcome<T> = Outcome<T, Exclude<CodeError, "wrong-code">> | { ok: false; error: "wrong-code"; attemptsLeft: number };
 export type TooSoon = { ok: false; error: "too-soon"; until: number };
+export type AccountSummary = { projects: number; credits: number; preparing: number };
+/** Identity of the account displayed when the action was initiated. */
+export type AccountScope = { accountId: string };
+export type DeleteAccountScope = AccountScope & { requestId?: string };
 
 export interface AuthPort {
   session(): Promise<Session | null>;
@@ -30,13 +36,19 @@ export interface AuthPort {
   changeEmail(email: string): Promise<Outcome<CodeSent, "email-taken" | "invalid-email" | "storage">>;
   resendCode(purpose: CodePurpose, email?: string): Promise<Outcome<CodeSent, "storage"> | TooSoon>;
   verifyEmail(code: string): Promise<CodeOutcome<Session>>;
-  completeMicrophone(): Promise<Outcome<Session, "storage">>;
+  completeMicrophone(): Promise<Outcome<ActivationResult, "storage">>;
   signIn(input: { email: string; password: string }): Promise<Outcome<Session, "wrong-credentials" | "google-only" | "storage"> | { ok: false; error: "locked"; until: number }>;
   google(identity: { email: string; name: string }): Promise<Outcome<Session, "failed" | "storage">>;
   signOut(): Promise<void>;
   startReset(email: string): Promise<Outcome<CodeSent, "invalid-email" | "storage"> | TooSoon>;
   checkResetCode(input: { email: string; code: string }): Promise<CodeOutcome<{ ticket: string; expiresAt: number }>>;
   finishReset(input: { ticket: string; password: string }): Promise<Outcome<Session, "expired" | "weak-password" | "storage">>;
+  changePassword(input: { next: string }, scope: AccountScope): Promise<Outcome<Session, "weak-password" | "no-password" | "storage">>;
+  setPassword(input: { next: string }, scope: AccountScope): Promise<Outcome<Session, "weak-password" | "already-set" | "storage">>;
+  accountSummary(scope: AccountScope): Promise<Outcome<AccountSummary, "storage">>;
+  deleteAccount(scope: DeleteAccountScope): Promise<Outcome<null, "storage">>;
+  photo(scope: AccountScope): Promise<Blob | null>;
+  saveProfile(input: { name: string; photo?: Blob | null }, scope: AccountScope): Promise<Outcome<Session, "invalid-name" | "storage">>;
 }
 
 /* ---------- Account ---------- */
@@ -184,11 +196,13 @@ export type Purchase = {
   /** null unless completed */
   slotsBefore: number | null; slotsAfter: number | null;
   createdAt: number; finishedAt: number | null;
+  card?: CardSummary | null;
+  cardSaved?: { saved: boolean; reason?: "limit" } | null;
 };
 export type RunState = "reserved" | "charged" | "returned" | "partly_charged" | "failed_returned";
 export type HistoryRow =
   | { id: string; kind: "welcome"; at: number; amount: number }
-  | { id: string; kind: "purchase"; at: number; amount: number; pack: CreditPack }
+  | { id: string; kind: "purchase"; at: number; amount: number; pack: CreditPack; card?: CardSummary }
   | { id: string; kind: "adjustment"; at: number; amount: number }
   | { id: string; kind: "run"; at: number; updatedAt: number; amount: number; projectId: ProjectId; projectName: string;
       reserved: number; charged: number; returned: number; state: RunState };
@@ -197,11 +211,36 @@ export interface CreditsPort {
   packs(): Promise<CreditPack[]>;
   /** Newest first; page ≥ 1; page size 20. */
   history(page: number): Promise<HistoryPage>;
-  startPurchase(packId: string, returnTo: ReturnTo): Promise<Outcome<Purchase, "pack" | "storage">>;
-  getPurchase(id: PurchaseId): Promise<Outcome<Purchase, "not-found">>;
-  pay(id: PurchaseId): Promise<Outcome<Purchase, "not-found" | "storage">>;
-  cancelPurchase(id: PurchaseId): Promise<Outcome<Purchase, "not-found">>;
-  sweep(keep?: PurchaseId): Promise<void>;
+  startPurchase(packId: string, returnTo: ReturnTo, opts?: StartPurchaseOptions, scope?: AccountScope): Promise<Outcome<Purchase, "pack" | "card" | "storage">>;
+  getPurchase(id: PurchaseId, scope?: AccountScope): Promise<Outcome<Purchase, "not-found">>;
+  pay(id: PurchaseId, opts?: PayPurchaseOptions, scope?: AccountScope): Promise<Outcome<Purchase, "not-found" | "storage">>;
+  cancelPurchase(id: PurchaseId, scope?: AccountScope): Promise<Outcome<Purchase, "not-found">>;
+  sweep(keep?: PurchaseId, scope?: AccountScope): Promise<void>;
+}
+
+/* ---------- Saved payment methods ---------- */
+
+export type CardBrand = "visa" | "mastercard";
+export type CardSummary = { brand: CardBrand; last4: string };
+export type SavedCard = CardSummary & {
+  id: string; expMonth: number; expYear: number; addedAt: number; isDefault: boolean; expired: boolean;
+};
+export type CardSetupState = "awaiting" | "added" | "cancelled" | "failed";
+export type CardSetup = { id: string; state: CardSetupState; returnTo: string; setupUrl: string; card: SavedCard | null };
+export type DemoCardId = "visa-4242" | "mc-4444" | "visa-0069-expired" | "visa-0002-declines";
+export const MAX_CARDS = 5;
+
+export type StartPurchaseOptions = { cardId?: string };
+export type PayPurchaseOptions = { saveCard?: boolean; demoCard?: DemoCardId };
+
+export interface PaymentMethodsPort {
+  list(scope?: AccountScope): Promise<SavedCard[]>;
+  startCardSetup(returnTo: string, scope?: AccountScope): Promise<Outcome<CardSetup, "limit" | "storage">>;
+  getCardSetup(id: string, scope?: AccountScope): Promise<Outcome<CardSetup, "not-found">>;
+  completeCardSetup(id: string, demoCard: DemoCardId, scope?: AccountScope): Promise<Outcome<CardSetup, "not-found" | "limit" | "storage">>;
+  cancelCardSetup(id: string, scope?: AccountScope): Promise<Outcome<CardSetup, "not-found">>;
+  setDefault(cardId: string, scope?: AccountScope): Promise<Outcome<SavedCard[], "not-found" | "expired" | "storage">>;
+  remove(cardId: string, scope?: AccountScope): Promise<Outcome<{ cards: SavedCard[]; newDefault: SavedCard | null }, "not-found" | "storage">>;
 }
 
 /* ---------- Ports ---------- */
@@ -295,13 +334,14 @@ export type DemoSettings = {
 };
 
 /** Auth session changes use kind "session". */
-export type ChangeEvent = { projectId?: ProjectId; purchaseId?: PurchaseId; kind: string };
+export type ChangeEvent = { projectId?: ProjectId; purchaseId?: PurchaseId; accountDeletion?: DeleteAccountScope; kind: string };
 
 export interface Services {
   readonly adapter: "mock" | "real";
   auth: AuthPort;
   account: AccountPort;
   credits: CreditsPort;
+  cards: PaymentMethodsPort;
   upload: UploadPort;
   projects: ProjectPort;
   studio: StudioPort;
@@ -312,7 +352,7 @@ export interface Services {
   demo?: {
     reset(): Promise<void>;
     /** slotLimit must satisfy isSlotLimit. */
-    set(p: Partial<DemoSettings> & { balance?: number; slotLimit?: number; fillSlots?: boolean; signin?: boolean; signout?: boolean; codeExpire?: boolean; failAuth?: boolean; googleFail?: boolean }): Promise<void>;
+    set(p: Partial<DemoSettings> & { balance?: number; slotLimit?: number; fillSlots?: boolean; signin?: boolean; signout?: boolean; codeExpire?: boolean; failAuth?: boolean; googleFail?: boolean; failCards?: boolean; failCardWrite?: boolean }): Promise<void>;
     lastCode(email: string, purpose: CodePurpose): Promise<string | null>;
   };
 }

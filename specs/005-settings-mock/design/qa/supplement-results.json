@@ -1,0 +1,192 @@
+[
+  {
+    "state": "S10-activated",
+    "width": 1440,
+    "lang": "en",
+    "filename": "S10-activated.en.1440.png",
+    "route": "/new",
+    "scrollWidth": 1440
+  },
+  {
+    "state": "S9-saved",
+    "width": 1440,
+    "lang": "en",
+    "filename": "S9-saved.en.1440.png",
+    "route": "/checkout/54952575-3b26-49a4-b635-55509eb4442e",
+    "scrollWidth": 1440
+  },
+  {
+    "state": "S9-limit",
+    "width": 1440,
+    "lang": "en",
+    "filename": "S9-limit.en.1440.png",
+    "route": "/checkout/7ad5e859-4315-438a-a96e-41dde4deefcb",
+    "scrollWidth": 1440
+  },
+  {
+    "state": "S3-password-keyboard",
+    "width": 1440,
+    "lang": "en"
+  },
+  {
+    "state": "S10-activated-no-grant",
+    "width": 1440,
+    "lang": "en",
+    "filename": "S10-activated-no-grant.en.1440.png",
+    "route": "/new",
+    "scrollWidth": 1440
+  },
+  {
+    "state": "S10-activated",
+    "width": 1440,
+    "lang": "ru",
+    "filename": "S10-activated.ru.1440.png",
+    "route": "/new",
+    "scrollWidth": 1440
+  },
+  {
+    "state": "S9-saved",
+    "width": 1440,
+    "lang": "ru",
+    "filename": "S9-saved.ru.1440.png",
+    "route": "/checkout/4ca32153-a42e-45a6-b5f6-f632c5887d89",
+    "scrollWidth": 1440
+  },
+  {
+    "state": "S9-limit",
+    "width": 1440,
+    "lang": "ru",
+    "filename": "S9-limit.ru.1440.png",
+    "route": "/checkout/1c3e451d-de86-4149-97f5-df4b0bf028ac",
+    "scrollWidth": 1440
+  },
+  {
+    "state": "S3-password-keyboard",
+    "width": 1440,
+    "lang": "ru"
+  },
+  {
+    "state": "S10-activated-no-grant",
+    "width": 1440,
+    "lang": "ru",
+    "filename": "S10-activated-no-grant.ru.1440.png",
+    "route": "/new",
+    "scrollWidth": 1440
+  },
+  {
+    "state": "S10-activated",
+    "width": 390,
+    "lang": "en",
+    "filename": "S10-activated.en.390.png",
+    "route": "/new",
+    "scrollWidth": 390
+  },
+  {
+    "state": "S9-saved",
+    "width": 390,
+    "lang": "en",
+    "filename": "S9-saved.en.390.png",
+    "route": "/checkout/a049ca9f-e329-4519-b860-95e1aecb0767",
+    "scrollWidth": 390
+  },
+  {
+    "state": "S9-limit",
+    "width": 390,
+    "lang": "en",
+    "filename": "S9-limit.en.390.png",
+    "route": "/checkout/70213d05-0f08-4f58-a34d-a7c395c704ba",
+    "scrollWidth": 390
+  },
+  {
+    "state": "S3-password-keyboard",
+    "width": 390,
+    "lang": "en"
+  },
+  {
+    "state": "S10-activated-no-grant",
+    "width": 390,
+    "lang": "en",
+    "filename": "S10-activated-no-grant.en.390.png",
+    "route": "/new",
+    "scrollWidth": 390
+  },
+  {
+    "state": "S10-activated",
+    "width": 390,
+    "lang": "ru",
+    "filename": "S10-activated.ru.390.png",
+    "route": "/new",
+    "scrollWidth": 390
+  },
+  {
+    "state": "S9-saved",
+    "width": 390,
+    "lang": "ru",
+    "filename": "S9-saved.ru.390.png",
+    "route": "/checkout/e71d55fa-5323-498d-a097-0557ada1abbc",
+    "scrollWidth": 390
+  },
+  {
+    "state": "S9-limit",
+    "width": 390,
+    "lang": "ru",
+    "filename": "S9-limit.ru.390.png",
+    "route": "/checkout/277f9b3f-8dd6-42bd-a3b9-d17ce0dcd4be",
+    "scrollWidth": 390
+  },
+  {
+    "state": "S3-password-keyboard",
+    "width": 390,
+    "lang": "ru"
+  },
+  {
+    "state": "S10-activated-no-grant",
+    "width": 390,
+    "lang": "ru",
+    "filename": "S10-activated-no-grant.ru.390.png",
+    "route": "/new",
+    "scrollWidth": 390
+  },
+  {
+    "state": "S1-index",
+    "width": 1024,
+    "lang": "en",
+    "filename": "S1-index.en.1024.png",
+    "route": "/settings",
+    "scrollWidth": 1024
+  },
+  {
+    "state": "S8-credits",
+    "width": 1024,
+    "lang": "en",
+    "filename": "S8-credits.en.1024.png",
+    "route": "/credits",
+    "scrollWidth": 1024
+  },
+  {
+    "state": "demo-deletion-and-reset",
+    "width": 1024,
+    "lang": "en"
+  },
+  {
+    "state": "S1-index",
+    "width": 1024,
+    "lang": "ru",
+    "filename": "S1-index.ru.1024.png",
+    "route": "/settings",
+    "scrollWidth": 1024
+  },
+  {
+    "state": "S8-credits",
+    "width": 1024,
+    "lang": "ru",
+    "filename": "S8-credits.ru.1024.png",
+    "route": "/credits",
+    "scrollWidth": 1024
+  },
+  {
+    "state": "demo-deletion-and-reset",
+    "width": 1024,
+    "lang": "ru"
+  }
+]

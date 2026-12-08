@@ -24,7 +24,7 @@ import { ProjectsView } from "@/features/recording-flow-mock/views/ProjectsView"
  *   /prototypes/004-auth-mock/sign-in?state=default|no-demo|submitting|field-errors|wrong-credentials|locked|google-only|service-error|google-cancelled|google-failed
  *   /prototypes/004-auth-mock/sign-up?state=default|submitting|field-errors|email-taken|service-error|google-cancelled|google-failed
  *   /prototypes/004-auth-mock/verify?state=default|resend-ready|resend-error|no-demo|verifying|wrong-code|attempts|expired|verified|service-error|change-email|change-email-submitting|change-email-taken|change-email-service-error
- *   /prototypes/004-auth-mock/microphone?state=asking|listening|heard|silent|single-device|blocked|missing|finishing|service-error
+ *   /prototypes/004-auth-mock/microphone?state=asking|listening|heard|silent|single-device|blocked|missing|finishing|service-error|welcome|welcome-none
  *   /prototypes/004-auth-mock/reset?state=email|email-submitting|email-error|email-too-soon|email-service-error|code|code-unknown|no-demo|resend-error|code-verifying|code-wrong|code-attempts|code-expired|code-service-error|password|password-mismatch|password-weak|password-submitting|password-service-error|password-expired
  *   /prototypes/004-auth-mock/google?state=default|submitting|other-email|field-error|failed&from=sign-in|sign-up
  *   /prototypes/004-auth-mock/shell?state=email|google-name   (the account menu; click the avatar)
@@ -39,7 +39,7 @@ const NEW_DUB = "/prototypes/new-dub/page";
 export const SIGN_IN_STATES = ["default", "no-demo", "submitting", "field-errors", "wrong-credentials", "locked", "google-only", "service-error", "google-cancelled", "google-failed"] as const;
 export const SIGN_UP_STATES = ["default", "submitting", "field-errors", "email-taken", "service-error", "google-cancelled", "google-failed"] as const;
 export const VERIFY_STATES = ["default", "resend-ready", "resend-error", "no-demo", "verifying", "wrong-code", "attempts", "expired", "verified", "service-error", "change-email", "change-email-submitting", "change-email-taken", "change-email-service-error"] as const;
-export const MIC_STATES = ["asking", "listening", "heard", "silent", "single-device", "blocked", "missing", "finishing", "service-error"] as const;
+export const MIC_STATES = ["asking", "listening", "heard", "silent", "single-device", "blocked", "missing", "finishing", "service-error", "welcome", "welcome-none"] as const;
 export const RESET_STATES = ["email", "email-submitting", "email-error", "email-too-soon", "email-service-error", "code", "code-unknown", "no-demo", "resend-error", "code-verifying", "code-wrong", "code-attempts", "code-expired", "code-service-error", "password", "password-mismatch", "password-weak", "password-submitting", "password-service-error", "password-expired"] as const;
 export const GOOGLE_STATES = ["default", "submitting", "other-email", "field-error", "failed"] as const;
 export const SHELL_STATES = ["email", "google-name"] as const;
@@ -226,7 +226,11 @@ export function MicrophonePrototype() {
   const navigate = useNavigate();
   const later = useLater();
   const { t } = useTranslation();
-  const phase: MicPhase = state === "single-device" || state === "finishing" || state === "service-error" ? "heard" : state;
+  const welcomeShown = state === "welcome" || state === "welcome-none";
+  const phase: MicPhase = state === "single-device" || state === "finishing" || state === "service-error" || welcomeShown ? "heard" : state;
+  /* activation toast: the amount shown is the real one; an email that already got welcome credits gets a plain welcome (feature 005) */
+  const welcomeKey = state === "welcome-none" ? "features.auth.mic.welcomeNoCredits" : "features.auth.mic.welcome";
+  useEffect(() => { if (welcomeShown) toast({ title: t(welcomeKey) }); }, [welcomeShown, welcomeKey, t]);
   const level = useFakeLevel(phase === "heard" ? "voice" : phase === "listening" || phase === "silent" ? "quiet" : "off");
   return (
     <>
@@ -242,7 +246,7 @@ export function MicrophonePrototype() {
         onRetry={() => { setState("asking"); later(() => setState("listening"), 1200); }}
         onFinish={() => {
           setState("finishing");
-          later(() => { toast({ title: t("features.auth.mic.welcome") }); later(() => navigate(NEW_DUB), 900); }, 900);
+          later(() => { toast({ title: t(welcomeKey) }); later(() => navigate(NEW_DUB), 900); }, 900);
         }}
       />
       <StateSwitcher states={MIC_STATES} />

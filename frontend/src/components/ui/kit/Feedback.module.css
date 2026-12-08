@@ -363,6 +363,53 @@
   }
 }
 
+/* ---------- Dialog as a bottom sheet (opt-in `sheet`, below 768px) ---------- */
+@media (max-width: 767.98px) {
+  .backdrop[data-sheet] {
+    align-items: end;
+    padding: var(--space-3) 0 0;
+  }
+
+  .backdrop[data-sheet] .dialog {
+    position: relative;
+    max-width: none;
+    max-height: calc(100dvh - var(--space-8));
+    padding-top: var(--space-3);
+    padding-bottom: env(safe-area-inset-bottom);
+    border-radius: var(--radius-card) var(--radius-card) 0 0;
+    animation-name: sheet-in;
+  }
+
+  /* the grab handle */
+  .backdrop[data-sheet] .dialog::before {
+    content: "";
+    position: absolute;
+    top: var(--space-2);
+    left: 50%;
+    width: 36px;
+    height: 4px;
+    border-radius: var(--radius-full);
+    background: var(--color-line);
+    transform: translateX(-50%);
+  }
+
+  .backdrop[data-sheet] .dialogFooter {
+    flex-direction: column-reverse;
+    flex-wrap: nowrap;
+  }
+
+  .backdrop[data-sheet] .dialogFooter > * {
+    width: 100%;
+  }
+}
+
+@keyframes sheet-in {
+  from {
+    transform: translateY(24px);
+    opacity: 0;
+  }
+}
+
 @keyframes dialog-in {
   from {
     opacity: 0;

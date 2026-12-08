@@ -11,7 +11,10 @@ export function detectVoice(state: Detector, level: number, at: number): Detecto
   return { ...state, lastAt: at, lastLevel: level, voiceMs, heard, silent: !heard && at - state.startedAt >= 10_000 };
 }
 
-export async function openMicCheck(deviceId?: string) {
+export async function openMicCheck(deviceId?: string, { signal, onAcquired }: {
+  signal?: AbortSignal;
+  onAcquired?: () => void;
+} = {}) {
   if (!navigator.mediaDevices?.getUserMedia || !window.AudioContext) throw new MicrophoneError("mic-missing");
   let stream: MediaStream;
   try {
@@ -21,14 +24,26 @@ export async function openMicCheck(deviceId?: string) {
     throw new MicrophoneError(name === "NotFoundError" || name === "OverconstrainedError" ? "mic-missing" : "mic-blocked");
   }
   let context: AudioContext | undefined;
+  let released = false;
+  const release = () => {
+    if (released) return;
+    released = true;
+    stream.getTracks().forEach((track) => track.stop());
+    void context?.close().catch(() => undefined);
+  };
   try {
+    signal?.throwIfAborted();
+    signal?.addEventListener("abort", release, { once: true });
     const startedAt = performance.now();
+    onAcquired?.();
     const devices = (await navigator.mediaDevices.enumerateDevices()).filter((device) => device.kind === "audioinput");
+    signal?.throwIfAborted();
     context = new AudioContext();
     const analyser = context.createAnalyser();
     analyser.fftSize = 1024;
     context.createMediaStreamSource(stream).connect(analyser);
     await context.resume();
+    signal?.throwIfAborted();
     const data = new Float32Array(analyser.fftSize);
     let detector: Detector = { startedAt, lastAt: startedAt, lastLevel: 0, voiceMs: 0, heard: false, silent: false };
     let levelCallback: (level: number) => void = () => undefined;
@@ -50,24 +65,28 @@ export async function openMicCheck(deviceId?: string) {
       frame = requestAnimationFrame(tick);
     };
     frame = requestAnimationFrame(tick);
-    const audioContext = context;
+    const track = stream.getAudioTracks()[0];
     return {
       devices,
-      deviceId: stream.getAudioTracks()[0]?.getSettings().deviceId ?? "",
+      deviceId: track?.getSettings().deviceId ?? "",
       onLevel(cb: (level: number) => void) { levelCallback = cb; },
       onVoice(cb: () => void) { voiceCallback = cb; },
       onSilent(cb: () => void) { silentCallback = cb; },
+      onEnded(cb: () => void) {
+        if (!track || track.readyState === "ended") cb();
+        else track.addEventListener("ended", cb, { once: true });
+      },
       stop() {
         if (stopped) return;
         stopped = true;
         cancelAnimationFrame(frame);
-        stream.getTracks().forEach((track) => track.stop());
-        void audioContext.close().catch(() => undefined);
+        signal?.removeEventListener("abort", release);
+        release();
       },
     };
   } catch {
-    stream.getTracks().forEach((track) => track.stop());
-    await context?.close().catch(() => undefined);
+    signal?.removeEventListener("abort", release);
+    release();
     throw new MicrophoneError("mic-missing");
   }
 }

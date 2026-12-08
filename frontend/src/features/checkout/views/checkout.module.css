@@ -147,3 +147,10 @@
   gap: var(--space-3);
   align-items: center;
 }
+
+/* "Save this card for next time" (feature 005) */
+.saveCard {
+  padding: var(--space-3) var(--space-4);
+  border-radius: var(--radius-control);
+  background: var(--color-canvas);
+}

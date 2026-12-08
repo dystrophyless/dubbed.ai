@@ -1,6 +1,6 @@
 import { expect, test } from "@playwright/test";
 import { expectNoA11yViolations, trackConsoleErrors } from "./support/a11y";
-import { readDemoCode, submitSignUp, typeCode } from "./support/auth";
+import { DEMO_EMAIL, DEMO_PASSWORD, readDemoCode, signInWith, submitSignUp, typeCode } from "./support/auth";
 import { gotoGuest, noHorizontalScroll, resetDemo } from "./support/flow";
 import { openScreen, screenRoot, type Screen } from "./support/screens";
 
@@ -27,11 +27,70 @@ test("product route: checkout", async ({ page }) => {
   await page.getByRole("button", { name: "Buy 1,000 credits · $9" }).click();
   await expect(page).toHaveURL(/\/checkout\/[^/]+$/);
   await expect(page.getByTestId("checkout-page")).toHaveAttribute("data-state", "default");
+  await expect(page.getByRole("checkbox", { name: "Save this card for next time" })).toBeVisible();
   await expect(page.getByTestId("checkout-pay")).toBeVisible();
   await noHorizontalScroll(page);
   await expectNoA11yViolations(page);
   expect(errors).toEqual([]);
 });
+test("product route: Settings opens from the account menu and the tray navigates to each section", async ({ page }) => {
+  const errors = trackConsoleErrors(page);
+  await resetDemo(page, "", "/projects");
+  await page.getByRole("button", { name: "Account", exact: true }).click();
+  await page.getByRole("menuitem", { name: "Settings" }).click();
+  await expect(page).toHaveURL(/\/settings$/);
+  await expect(page.getByTestId("settings-profile")).toBeVisible();
+  await expect(page.getByTestId("section-nav-profile")).toHaveAttribute("aria-current", "page");
+  for (const section of ["profile", "account", "payment", "microphone"]) {
+    const link = page.getByTestId(`section-nav-${section}`);
+    await link.click();
+    await expect(page).toHaveURL(new RegExp(`/settings/${section}$`));
+    await expect(link).toHaveAttribute("aria-current", "page");
+    await expect(page.getByTestId(`settings-${section}`)).toBeVisible();
+    await noHorizontalScroll(page);
+    await expectNoA11yViolations(page);
+  }
+  await page.goBack();
+  await expect(page).toHaveURL(/\/settings\/payment$/);
+  await page.goto("/settings/unknown");
+  await expect(page).toHaveURL(/\/settings$/);
+  await expect(page.getByTestId("settings-profile")).toBeVisible();
+  expect(errors).toEqual([]);
+});
+
+test("product route: card setup uses its own provider shell", async ({ page }) => {
+  const errors = trackConsoleErrors(page);
+  await resetDemo(page, "", "/settings/payment");
+  await page.getByTestId("card-add").click();
+  await expect(page).toHaveURL(/\/checkout\/setup\/[^/]+$/);
+  await expect(page.getByTestId("card-setup-page")).toHaveAttribute("data-state", "default");
+  await expect(page.getByRole("button", { name: "Save card" })).toBeVisible();
+  await expect(page.getByRole("navigation", { name: "Main" })).toHaveCount(0);
+  await noHorizontalScroll(page);
+  await expectNoA11yViolations(page);
+  expect(errors).toEqual([]);
+});
+
+for (const route of ["/settings", "/settings/account", "/checkout/setup/missing"]) {
+  test(`auth redirect: ${route} is protected and remembered`, async ({ page }) => {
+    await gotoGuest(page, route);
+    await expect(page).toHaveURL((url) => url.pathname === "/sign-in" && url.searchParams.get("next") === route);
+    await expect(page.getByTestId("signin-page")).toBeVisible();
+    await expect(page.getByTestId("settings-page")).toHaveCount(0);
+    await expect(page.getByTestId("card-setup-page")).toHaveCount(0);
+  });
+}
+
+test("auth redirect: sign-in resumes the legacy Settings microphone link", async ({ page }) => {
+  await gotoGuest(page);
+  await expect(page.getByTestId("signin-page")).toBeVisible();
+  await page.goto("/settings#microphone");
+  await expect(page).toHaveURL((url) => url.pathname === "/sign-in" && url.searchParams.get("next") === "/settings/microphone");
+  await signInWith(page, DEMO_EMAIL, DEMO_PASSWORD);
+  await expect(page).toHaveURL(/\/settings\/microphone$/);
+  await expect(page.getByTestId("settings-microphone")).toBeVisible();
+});
+
 for (const route of ["/", "/projects/layout"]) {
   test(`product redirect: ${route}`, async ({ page }) => {
     const errors = trackConsoleErrors(page);

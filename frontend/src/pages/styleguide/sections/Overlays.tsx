@@ -62,6 +62,8 @@ export function Overlays() {
           <Avatar name="Alex Morgan" size={24} />
           <Avatar name="Alex Morgan" size={32} />
           <Avatar name="Алина Соколова" size={40} />
+          <Avatar name="Alex Morgan" size={64} />
+          <Avatar name="Alex Morgan" size={80} tone="accent" />
         </Row>
         <Text>{t("sg.overlays.linkSentence")} <TextLink to="/styleguide#media">{t("sg.overlays.linkText")}</TextLink>.</Text>
         <div><BackLink to="/styleguide">{t("sg.overlays.back")}</BackLink></div>

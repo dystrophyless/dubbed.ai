@@ -54,6 +54,7 @@
   background: var(--color-track);
   box-shadow: var(--shadow-avatar);
   font-weight: var(--weight-medium);
+  line-height: 1;
   color: var(--color-text);
   user-select: none;
 }
@@ -67,6 +68,13 @@
 .avatar-24 { width: 24px; height: 24px; font-size: var(--text-xs); }
 .avatar-32 { width: 32px; height: 32px; font-size: var(--text-sm); }
 .avatar-40 { width: 40px; height: 40px; font-size: var(--text-md); }
+.avatarAccent {
+  background: var(--color-accent-soft);
+  color: var(--color-accent-strong);
+}
+
+.avatar-64 { width: 64px; height: 64px; font-size: var(--text-h2); }
+.avatar-80 { width: 80px; height: 80px; font-size: var(--text-h1); }
 
 .pagination {
   display: flex;

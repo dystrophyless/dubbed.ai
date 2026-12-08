@@ -96,11 +96,67 @@
   .packSkeleton {
     grid-template-columns: 1fr;
   }
+
+  /* Preserve CardFooter's full-width phone action after adding the saved-card controls wrapper. */
+  .buyRow:not([data-saved-cards]),
+  .buyRow:not([data-saved-cards]) .buyButton {
+    width: 100%;
+  }
+
+  /* Other cards are available in the Change menu below the packs. */
+  .declinedNotice :has(> .declinedAction) {
+    display: none;
+  }
 }
 
 /* the one-line meta would squeeze the title on narrow phones (RU "Купить кредиты") */
 @media (max-width: 479.98px) {
   .headerMeta {
     display: none;
+  }
+}
+
+/* Buy row: Change (saved card) + Buy (feature 005) */
+.buyRow {
+  display: flex;
+  flex-wrap: wrap;
+  align-items: center;
+  justify-content: flex-end;
+  gap: var(--space-2);
+}
+
+/* the Buy label with the card is long: on narrow screens it drops the pack (it is selected right above) */
+.labelShort {
+  display: none;
+}
+
+@media (max-width: 520px) {
+  .labelFull {
+    display: none;
+  }
+
+  .labelShort {
+    display: inline;
+  }
+
+  .buyRow {
+    justify-content: space-between;
+    width: 100%;
+  }
+
+  .buyRow[data-saved-cards] {
+    display: grid;
+    grid-template-columns: minmax(0, 1fr);
+    justify-items: end;
+    min-width: 0;
+  }
+
+  .buyRow[data-saved-cards] .buyButton {
+    width: 100%;
+    min-width: 0;
+    height: auto;
+    min-height: var(--control-touch);
+    padding-block: var(--space-2);
+    white-space: normal;
   }
 }

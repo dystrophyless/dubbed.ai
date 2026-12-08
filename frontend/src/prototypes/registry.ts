@@ -16,6 +16,7 @@ import { ResultReadyElsewherePrototype } from "./result/ready-elsewhere";
 import { CHECKOUT_STATES, CREDITS_STATES, CheckoutPrototype, CreditsPrototype } from "./002-credits-flow-mock";
 import * as Slots from "./003-slots-per-purchase";
 import * as Auth from "./004-auth-mock";
+import * as Settings from "./005-settings-mock";
 import { PROJECTS_STATES, ProjectsDeltaPrototype, ResultFormatPrototype } from "./001-recording-flow-mock";
 
 /*
@@ -33,6 +34,22 @@ export type PrototypeEntry = { id: string; title: string; screens: Record<string
 const CONCEPT_STATES = ["no-take", "recording", "saved"] as const;
 
 export const PROTOTYPES: PrototypeEntry[] = [
+  /* Feature 005 - Settings on mock services: the refined Settings archetype (section tray; phones list + sections + sheets),
+     one screen per section, the add-card provider page and the sign-in page's one-shot "Account deleted" note. Interactive;
+     see 005-settings-mock.tsx. Saved cards on Credits are states of the 002 prototype. */
+  {
+    id: "005-settings-mock",
+    title: "005 - Settings on mock services",
+    screens: {
+      settings: { title: "Settings - phone section list (desktop: Profile), loading, error", states: Settings.SETTINGS_INDEX_STATES, Component: Settings.IndexPrototype },
+      "settings/profile": { title: "Settings - Profile", states: Settings.SECTION_STATES.profile, Component: Settings.ProfilePrototype },
+      "settings/account": { title: "Settings - Account (password, Google-only, delete)", states: Settings.SECTION_STATES.account, Component: Settings.AccountPrototype },
+      "settings/payment": { title: "Settings - Payment methods", states: Settings.SECTION_STATES.payment, Component: Settings.PaymentPrototype },
+      "settings/microphone": { title: "Settings - Microphone", states: Settings.SECTION_STATES.microphone, Component: Settings.MicrophonePrototype },
+      "card-setup": { title: "Add card - payment provider demo page", states: Settings.CARD_SETUP_STATES, Component: Settings.CardSetupPrototype },
+      "sign-in": { title: "Sign in - Account deleted note (004 page)", states: Settings.SIGN_IN_STATES, Component: Settings.SignInDeletedPrototype },
+    },
+  },
   /* Feature 004 - sign-up and sign-in on mock services: the Auth archetype, one prototype per page, the mock Google
      stand-in and the shell's account menu. Submits are simulated; see 004-auth-mock.tsx for the walk-through. */
   {
